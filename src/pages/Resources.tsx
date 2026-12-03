@@ -163,7 +163,7 @@ const Resources = () => {
                       onClick={() => openAnnouncement(announcement)}
                       className="group block w-full text-left rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
                     >
-                      <span className="relative block aspect-[16/10] overflow-hidden rounded-2xl bg-muted">
+                      <span className="relative block aspect-video overflow-hidden rounded-2xl bg-muted">
                         {announcement.image
                           ? <LazyImage src={announcement.image} alt="" loading="lazy" wrapperClassName="absolute inset-0" className="w-full h-full object-cover" />
                           : <span className="absolute inset-0 flex items-center justify-center bg-secondary"><Megaphone className="h-12 w-12 text-white/30" aria-hidden="true" /></span>

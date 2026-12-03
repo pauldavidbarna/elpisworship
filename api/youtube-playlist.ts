@@ -26,13 +26,14 @@ async function getPublicVideoIds(videoIds: string[]): Promise<Set<string>> {
 export default async function handler(_req: VercelRequest, res: VercelResponse) {
   if (!API_KEY) return res.status(500).json({ error: 'API key not configured' });
 
-  const videos: { videoId: string; title: string; thumbnail: string }[] = [];
+  const videos: { videoId: string; title: string; thumbnail: string; publishedAt: string }[] = [];
   let pageToken = '';
 
   try {
     do {
       const url = new URL('https://www.googleapis.com/youtube/v3/playlistItems');
-      url.searchParams.set('part', 'snippet');
+      // contentDetails carries when the video itself went live on YouTube (not when it was added to the playlist)
+      url.searchParams.set('part', 'snippet,contentDetails');
       url.searchParams.set('playlistId', PLAYLIST_ID);
       url.searchParams.set('maxResults', '50');
       url.searchParams.set('key', API_KEY);
@@ -49,6 +50,7 @@ export default async function handler(_req: VercelRequest, res: VercelResponse) 
           videos.push({
             videoId: snippet.resourceId.videoId,
             title: snippet.title,
+            publishedAt: item.contentDetails?.videoPublishedAt || snippet.publishedAt || '',
             thumbnail:
               snippet.thumbnails?.maxres?.url ||
               snippet.thumbnails?.high?.url ||
