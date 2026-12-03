@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Image, Calendar, Megaphone, LogOut, Plus, Pencil, Trash2, Lock, X, Upload, Users, LayoutTemplate, Music, BarChart2, Link2, Check, Ticket, ChevronLeft, ChevronRight } from 'lucide-react';
 import TicketsAdmin from '@/components/tickets/TicketsAdmin';
+import { useTicketsAdmin } from '@/lib/ticketsAdmin';
 import { uploadPdf, deletePdf } from '@/lib/pdfStorage';
 import { uploadPhoto, deletePhoto } from '@/lib/photoStorage';
 import { scheduleSave, getAnalyticsEvents, type AnalyticsEvent } from '@/lib/supabase';
@@ -27,8 +28,6 @@ import {
   type Song,
 } from '@/lib/resourcesData';
 
-const ADMIN_PASSWORD = 'elpis2024';
-const AUTH_KEY = 'elpis_admin_auth';
 
 // ── Photos Admin ───────────────────────────────────────────────────────────
 
@@ -1299,9 +1298,13 @@ function AnalyticsAdmin() {
 // ── Main Admin ─────────────────────────────────────────────────────────────
 
 const Admin = () => {
-  const [authed, setAuthed] = useState(() => sessionStorage.getItem(AUTH_KEY) === '1');
+  // The password is checked on the server, which returns a signed session; the same one
+  // signs you into tickets and check-in. Nothing secret lives in this page's code.
+  const { token, login: signIn, logout } = useTicketsAdmin();
+  const authed = !!token;
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [signingIn, setSigningIn] = useState(false);
   const [data, setData] = useState<ResourcesData>(getResourcesData);
   const [activeTab, setActiveTab] = useState('dashboard');
 
@@ -1334,20 +1337,18 @@ const Admin = () => {
     return () => window.removeEventListener(RESOURCES_UPDATED_EVENT, refresh);
   }, []);
 
-  const login = () => {
-    if (password === ADMIN_PASSWORD) {
-      sessionStorage.setItem(AUTH_KEY, '1');
-      setAuthed(true);
-      setError('');
-    } else {
-      setError('Incorrect password');
+  const login = async () => {
+    if (!password || signingIn) return;
+    setSigningIn(true);
+    setError('');
+    try {
+      await signIn('admin', password);
+      setPassword('');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Sign-in failed');
+    } finally {
+      setSigningIn(false);
     }
-  };
-
-  const logout = () => {
-    sessionStorage.removeItem(AUTH_KEY);
-    setAuthed(false);
-    setPassword('');
   };
 
   if (!authed) {
@@ -1372,7 +1373,7 @@ const Admin = () => {
               />
             </div>
             {error && <p className="text-sm text-destructive">{error}</p>}
-            <Button className="w-full" onClick={login}>Sign in</Button>
+            <Button className="w-full" onClick={login} disabled={signingIn || !password}>{signingIn ? 'Signing in…' : 'Sign in'}</Button>
           </CardContent>
         </Card>
       </div>
