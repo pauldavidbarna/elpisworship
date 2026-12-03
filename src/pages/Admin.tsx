@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import { Image, Video, Calendar, Megaphone, LogOut, Plus, Pencil, Trash2, Lock, X, Upload, Film, Users, LayoutTemplate, Music, BarChart2, Link2, Check, Ticket, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Image, Calendar, Megaphone, LogOut, Plus, Pencil, Trash2, Lock, X, Upload, Users, LayoutTemplate, Music, BarChart2, Link2, Check, Ticket, ChevronLeft, ChevronRight } from 'lucide-react';
 import TicketsAdmin from '@/components/tickets/TicketsAdmin';
-import { saveVideo, deleteVideo } from '@/lib/videoDB';
 import { uploadPdf, deletePdf } from '@/lib/pdfStorage';
 import { uploadPhoto, deletePhoto } from '@/lib/photoStorage';
 import { scheduleSave, getAnalyticsEvents, type AnalyticsEvent } from '@/lib/supabase';
@@ -22,7 +21,6 @@ import {
   nextId,
   type ResourcesData,
   type PhotoGallery,
-  type Video as VideoType,
   type ResourceEvent,
   type Announcement,
   type TeamMember,
@@ -264,122 +262,6 @@ function PhotosAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Re
           <DialogFooter>
             <Button variant="outline" onClick={cancel}>Cancel</Button>
             <Button onClick={save} disabled={uploading}>Save</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </>
-  );
-}
-
-// ── Videos Admin ───────────────────────────────────────────────────────────
-
-function VideosAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: ResourcesData) => void }) {
-  const [open, setOpen] = useState(false);
-  const [editing, setEditing] = useState<VideoType | null>(null);
-  const [title, setTitle] = useState('');
-  const [videoFile, setVideoFile] = useState<File | null>(null);
-  const [uploading, setUploading] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
-
-  const openAdd = () => { setEditing(null); setTitle(''); setVideoFile(null); setOpen(true); };
-  const openEdit = (v: VideoType) => { setEditing(v); setTitle(v.title); setVideoFile(null); setOpen(true); };
-
-  const handleFile = (files: FileList | null) => {
-    if (files?.[0]) setVideoFile(files[0]);
-  };
-
-  const save = async () => {
-    if (!editing && !videoFile) return;
-    setUploading(true);
-    try {
-      if (editing) {
-        // rename only - no new file
-        if (videoFile) {
-          await deleteVideo(editing.dbKey);
-          const newKey = `video_${Date.now()}`;
-          await saveVideo(newKey, videoFile);
-          onChange({ ...data, videos: data.videos.map((v) => v.id === editing.id ? { ...v, title, dbKey: newKey } : v) });
-        } else {
-          onChange({ ...data, videos: data.videos.map((v) => v.id === editing.id ? { ...v, title } : v) });
-        }
-      } else if (videoFile) {
-        const dbKey = `video_${Date.now()}`;
-        await saveVideo(dbKey, videoFile);
-        onChange({ ...data, videos: [...data.videos, { id: nextId(data.videos), title, dbKey }] });
-      }
-      setOpen(false);
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const remove = async (v: VideoType) => {
-    await deleteVideo(v.dbKey);
-    onChange({ ...data, videos: data.videos.filter((x) => x.id !== v.id) });
-  };
-
-  return (
-    <>
-      <div className="flex justify-between items-center mb-4">
-        <h2 className="font-semibold text-lg">Videos</h2>
-        <Button size="sm" onClick={openAdd}><Plus className="h-4 w-4 mr-1" /> Add video</Button>
-      </div>
-      <div className="space-y-2">
-        {data.videos.map((v) => (
-          <Card key={v.id} className="border shadow-sm">
-            <CardContent className="p-4 flex justify-between items-center">
-              <div className="flex items-center gap-3">
-                <div className="w-14 h-10 bg-muted rounded flex items-center justify-center">
-                  <Film className="h-5 w-5 text-muted-foreground" />
-                </div>
-                <p className="font-medium">{v.title}</p>
-              </div>
-              <div className="flex gap-2">
-                <Button size="icon" variant="ghost" onClick={() => openEdit(v)}><Pencil className="h-4 w-4" /></Button>
-                <Button size="icon" variant="ghost" className="text-destructive" onClick={() => remove(v)}><Trash2 className="h-4 w-4" /></Button>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader><DialogTitle>{editing ? 'Edit video' : 'New video'}</DialogTitle></DialogHeader>
-          <div className="space-y-4 py-2">
-            <div className="space-y-1">
-              <Label>Title</Label>
-              <Input value={title} onChange={(e) => setTitle(e.target.value)} />
-            </div>
-            <div className="space-y-1">
-              <Label>{editing ? 'Replace file (optional)' : 'Video file'}</Label>
-              <div
-                className="border-2 border-dashed rounded-lg p-6 text-center cursor-pointer hover:border-primary transition-colors"
-                onClick={() => fileRef.current?.click()}
-              >
-                <Upload className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
-                <p className="text-sm text-muted-foreground">
-                  {videoFile ? videoFile.name : 'Click to select a video file'}
-                </p>
-                <p className="text-xs text-muted-foreground mt-1">MP4, MOV, WebM</p>
-                <input
-                  ref={fileRef}
-                  type="file"
-                  accept="video/*"
-                  className="hidden"
-                  onChange={(e) => handleFile(e.target.files)}
-                />
-              </div>
-              {videoFile && (
-                <video src={URL.createObjectURL(videoFile)} controls className="w-full rounded mt-2 max-h-48" />
-              )}
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
-            <Button onClick={save} disabled={uploading || (!editing && !videoFile)}>
-              {uploading ? 'Saving...' : 'Save'}
-            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -856,7 +738,6 @@ function Dashboard({ onNavigate, data }: { onNavigate: (tab: string) => void; da
     { value: 'hero',          label: 'Hero',          icon: LayoutTemplate, desc: 'Manage carousel images on the homepage' },
     { value: 'team',          label: 'Team',          icon: Users,          desc: 'Add or edit band members' },
     { value: 'photos',        label: 'Photos',        icon: Image,          desc: 'Upload photos and manage galleries' },
-    { value: 'videos',        label: 'Videos',        icon: Video,          desc: 'Add worship session recordings' },
     { value: 'events',        label: 'Events',        icon: Calendar,       desc: 'Upcoming and past events' },
     { value: 'announcements', label: 'Announcements', icon: Megaphone,      desc: 'Post news and updates' },
     { value: 'songs',         label: 'Lyrics',        icon: Music,          desc: 'Manage song lyrics and chords PDFs' },
@@ -1510,7 +1391,6 @@ const Admin = () => {
     { value: 'hero',          label: 'Hero',          icon: LayoutTemplate },
     { value: 'team',          label: 'Team',          icon: Users },
     { value: 'photos',        label: 'Photos',        icon: Image },
-    { value: 'videos',        label: 'Videos',        icon: Video },
     { value: 'events',        label: 'Events',        icon: Calendar },
     { value: 'tickets',       label: 'Tickets',       icon: Ticket },
     { value: 'announcements', label: 'Announcements', icon: Megaphone },
@@ -1524,7 +1404,6 @@ const Admin = () => {
       case 'hero':          return <HeroAdmin data={data} onChange={setData} />;
       case 'team':          return <TeamAdmin data={data} onChange={setData} />;
       case 'photos':        return <PhotosAdmin data={data} onChange={setData} />;
-      case 'videos':        return <VideosAdmin data={data} onChange={setData} />;
       case 'events':        return <EventsAdmin data={data} onChange={setData} />;
       case 'tickets':       return <TicketsAdmin />;
       case 'announcements': return <AnnouncementsAdmin data={data} onChange={setData} />;
