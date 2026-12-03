@@ -22,6 +22,30 @@ interface IGPost {
   permalink: string;
 }
 
+// Rotation across refreshes: remember (in this browser) which photos were already shown and
+// pick from the unseen ones first; once every photo has had its turn, start a new round.
+const IG_SEEN_KEY = 'elpis-ig-seen';
+function rotateInstagram(all: IGPost[], count: number): IGPost[] {
+  let seen = new Set<string>();
+  try { seen = new Set(JSON.parse(localStorage.getItem(IG_SEEN_KEY) ?? '[]')); } catch { /* storage blocked: plain random */ }
+  const unseen = all.filter((p) => !seen.has(p.id));
+  let picked: IGPost[];
+  if (unseen.length >= count) {
+    picked = pickInstagram(unseen, count);
+  } else {
+    // End of a round: show the last unseen photos, top up from the rest, start a new round.
+    const unseenIds = new Set(unseen.map((p) => p.id));
+    picked = [...unseen, ...pickInstagram(all.filter((p) => !unseenIds.has(p.id)), count - unseen.length)];
+    seen = new Set();
+  }
+  try {
+    const ids = new Set(all.map((p) => p.id));
+    // Keep only ids still in the feed so the list doesn't grow forever.
+    localStorage.setItem(IG_SEEN_KEY, JSON.stringify([...seen, ...picked.map((p) => p.id)].filter((id) => ids.has(id))));
+  } catch { /* ignore */ }
+  return picked;
+}
+
 // Pick `count` photos at random, spread across posts: shuffle each post's photos, then take
 // one from each post in turn, so ten picks never all come from the same carousel.
 function pickInstagram(all: IGPost[], count: number): IGPost[] {
@@ -56,7 +80,7 @@ const Index = () => {
 
   useEffect(() => {
     fetchCached<IGPost[]>('/api/instagram-feed')
-      .then((data) => { if (Array.isArray(data)) setIgPosts(pickInstagram(data, 10)); })
+      .then((data) => { if (Array.isArray(data)) setIgPosts(rotateInstagram(data, 10)); })
       .catch(() => {});
   }, []);
 
