@@ -22,6 +22,22 @@ function ScrollToTop() {
     window.scrollTo(0, 0);
     lenis?.scrollTo(0, { immediate: true });
   }, [pathname, lenis]);
+
+  // A link to the page you're already on (e.g. "Donate" in the footer while on /donate)
+  // changes nothing, so it felt broken. Take the visitor back to the top instead.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
+      if (!a || a.target === "_blank" || a.origin !== window.location.origin) return;
+      if (a.pathname !== window.location.pathname || a.hash) return;
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (lenis) lenis.scrollTo(0, { immediate: reduce });
+      else window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    };
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+  }, [lenis]);
   return null;
 }
 
