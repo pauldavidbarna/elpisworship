@@ -1,11 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
-import { Image, Video, Calendar, Megaphone, LogOut, Plus, Pencil, Trash2, Lock, X, Upload, Film, Users, LayoutTemplate, Music, BarChart2, Link2, Check, Ticket } from 'lucide-react';
+import { Image, Video, Calendar, Megaphone, LogOut, Plus, Pencil, Trash2, Lock, X, Upload, Film, Users, LayoutTemplate, Music, BarChart2, Link2, Check, Ticket, ChevronLeft, ChevronRight } from 'lucide-react';
 import TicketsAdmin from '@/components/tickets/TicketsAdmin';
 import { saveVideo, deleteVideo } from '@/lib/videoDB';
 import { uploadPdf, deletePdf } from '@/lib/pdfStorage';
 import { uploadPhoto, deletePhoto } from '@/lib/photoStorage';
 import { scheduleSave, getAnalyticsEvents, type AnalyticsEvent } from '@/lib/supabase';
 import { toast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -93,6 +94,21 @@ function PhotosAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Re
     });
   };
 
+  // Reorder: drag a photo onto another (mouse) or use the arrows (touch screens).
+  const [dragIdx, setDragIdx] = useState<number | null>(null);
+  const [overIdx, setOverIdx] = useState<number | null>(null);
+  const moveImage = (from: number, to: number) => {
+    if (from === to || to < 0) return;
+    setImages((prev) => {
+      if (to >= prev.length) return prev;
+      const next = [...prev];
+      const [moved] = next.splice(from, 1);
+      next.splice(to, 0, moved);
+      return next;
+    });
+  };
+  const endDrag = () => { setDragIdx(null); setOverIdx(null); };
+
   const save = () => {
     // Commit deletions for images removed from an existing gallery.
     removedRef.current.forEach((url) => {
@@ -167,6 +183,8 @@ function PhotosAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Re
             <div
               className="border-2 border-dashed rounded-lg p-6 text-center cursor-pointer hover:border-primary transition-colors"
               onClick={() => fileRef.current?.click()}
+              onDragOver={(e) => { if (e.dataTransfer.types.includes('Files')) e.preventDefault(); }}
+              onDrop={(e) => { if (e.dataTransfer.files.length) { e.preventDefault(); handleFiles(e.dataTransfer.files); } }}
             >
               <Upload className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
               <p className="text-sm text-muted-foreground">
@@ -182,20 +200,64 @@ function PhotosAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Re
               />
             </div>
 
-            {/* Images grid */}
+            {/* Images grid: drag to reorder, or use the arrows. The first photo is the cover. */}
             {images.length > 0 && (
-              <div className="grid grid-cols-4 gap-2">
-                {images.map((src, idx) => (
-                  <div key={idx} className="relative group aspect-square">
-                    <img src={src} className="w-full h-full object-cover rounded" />
-                    <button
-                      onClick={() => removeImage(idx)}
-                      className="absolute top-1 right-1 bg-black/60 text-white rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
+              <div className="space-y-2">
+                {images.length > 1 && (
+                  <p className="text-sm text-muted-foreground">
+                    Drag photos to change the order, or use the arrows. The first photo is the gallery cover.
+                  </p>
+                )}
+                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                  {images.map((src, idx) => (
+                    <div
+                      key={src}
+                      draggable
+                      onDragStart={(e) => { setDragIdx(idx); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(idx)); }}
+                      onDragOver={(e) => { if (dragIdx === null) return; e.preventDefault(); if (overIdx !== idx) setOverIdx(idx); }}
+                      onDrop={(e) => { if (dragIdx === null) return; e.preventDefault(); moveImage(dragIdx, idx); endDrag(); }}
+                      onDragEnd={endDrag}
+                      className={cn(
+                        'relative group aspect-square rounded cursor-grab active:cursor-grabbing',
+                        dragIdx === idx && 'opacity-40',
+                        overIdx === idx && dragIdx !== null && dragIdx !== idx && 'ring-2 ring-primary ring-offset-2',
+                      )}
                     >
-                      <X className="h-3 w-3" />
-                    </button>
-                  </div>
-                ))}
+                      <img src={src} alt={`Photo ${idx + 1}`} className="w-full h-full object-cover rounded pointer-events-none" draggable={false} />
+                      <span className="absolute top-1 left-1 bg-black/70 text-white text-xs font-semibold rounded px-1.5 py-0.5">
+                        {idx === 0 ? 'Cover' : idx + 1}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => removeImage(idx)}
+                        aria-label={`Remove photo ${idx + 1}`}
+                        className="absolute top-1 right-1 bg-black/70 text-white rounded-full p-1 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                      <div className="absolute bottom-1 inset-x-1 flex justify-between">
+                        <button
+                          type="button"
+                          onClick={() => moveImage(idx, idx - 1)}
+                          disabled={idx === 0}
+                          aria-label={`Move photo ${idx + 1} earlier`}
+                          className="bg-black/70 text-white rounded-full h-7 w-7 flex items-center justify-center disabled:invisible"
+                        >
+                          <ChevronLeft className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => moveImage(idx, idx + 1)}
+                          disabled={idx === images.length - 1}
+                          aria-label={`Move photo ${idx + 1} later`}
+                          className="bg-black/70 text-white rounded-full h-7 w-7 flex items-center justify-center disabled:invisible"
+                        >
+                          <ChevronRight className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </div>
