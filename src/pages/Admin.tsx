@@ -4,7 +4,8 @@ import TicketsAdmin from '@/components/tickets/TicketsAdmin';
 import { saveVideo, deleteVideo } from '@/lib/videoDB';
 import { uploadPdf, deletePdf } from '@/lib/pdfStorage';
 import { uploadPhoto, deletePhoto } from '@/lib/photoStorage';
-import { saveToSupabase, getAnalyticsEvents, type AnalyticsEvent } from '@/lib/supabase';
+import { scheduleSave, getAnalyticsEvents, type AnalyticsEvent } from '@/lib/supabase';
+import { toast } from '@/hooks/use-toast';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,6 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import {
   getResourcesData,
+  RESOURCES_UPDATED_EVENT,
   saveResourcesData,
   nextId,
   type ResourcesData,
@@ -1366,12 +1368,34 @@ const Admin = () => {
   const [data, setData] = useState<ResourcesData>(getResourcesData);
   const [activeTab, setActiveTab] = useState('dashboard');
 
+  // Only save what was edited here: the data as it stood at login is skipped, so a stale
+  // browser copy never overwrites newer content in Supabase.
+  const savedRef = useRef<ResourcesData | null>(null);
+  const editedRef = useRef(false);
   useEffect(() => {
-    if (authed) {
-      saveResourcesData(data);
-      saveToSupabase(data);
-    }
+    if (!authed) return;
+    if (savedRef.current === null) { savedRef.current = data; return; }
+    if (savedRef.current === data) return;
+    savedRef.current = data;
+    editedRef.current = true;
+    saveResourcesData(data);
+    scheduleSave(data, (err) => {
+      toast({ title: 'Not saved', description: `Changes will retry with your next edit. ${err.message}`, variant: 'destructive' });
+    });
   }, [data, authed]);
+
+  // Supabase may answer after the editor opened. Take its data as long as nothing has been
+  // edited yet, so the first edit starts from the real content.
+  useEffect(() => {
+    const refresh = () => {
+      if (editedRef.current) return;
+      const fresh = getResourcesData();
+      savedRef.current = fresh;
+      setData(fresh);
+    };
+    window.addEventListener(RESOURCES_UPDATED_EVENT, refresh);
+    return () => window.removeEventListener(RESOURCES_UPDATED_EVENT, refresh);
+  }, []);
 
   const login = () => {
     if (password === ADMIN_PASSWORD) {

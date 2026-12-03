@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion'; // AnimatePresence used for PdfViewer
 import { PopIn, RevealText } from '@/components/motion';
@@ -72,6 +72,14 @@ function PdfViewer({ song, onClose }: { song: Song; onClose: () => void }) {
     trackEvent('song_view', { song_title: song.title });
   }, [song.title]);
 
+  // Find the video while the song is open, so tapping Play shows the player in the same
+  // tap. iOS Safari only lets a video autoplay with sound right after the tap.
+  const videoIdRef = useRef<Promise<string | null> | null>(null);
+  useEffect(() => {
+    const lookup = findVideoId(song.title).catch((e) => { console.error(e); return null; });
+    videoIdRef.current = lookup;
+  }, [song.title]);
+
   const handleDownload = async () => {
     if (!activeKey) return;
     setDownloading(true);
@@ -83,17 +91,23 @@ function PdfViewer({ song, onClose }: { song: Song; onClose: () => void }) {
     finally { setDownloading(false); }
   };
 
+  const [ytError, setYtError] = useState(false);
+
   const handlePlay = async () => {
     if (ytVideoId) { setYtVideoId(null); return; }
+    setYtError(false);
     setLoadingYt(true);
     try {
-      const videoId = await findVideoId(song.title);
+      const videoId = await (videoIdRef.current ?? findVideoId(song.title));
       if (videoId) {
         setYtVideoId(videoId);
         trackEvent('song_play', { song_title: song.title });
+      } else {
+        setYtError(true);
       }
     } catch (e) {
       console.error(e);
+      setYtError(true);
     } finally {
       setLoadingYt(false);
     }
@@ -105,7 +119,7 @@ function PdfViewer({ song, onClose }: { song: Song; onClose: () => void }) {
       role="dialog"
       aria-modal="true"
       aria-label={displayTitle}
-      className="fixed inset-0 z-50 bg-black/80 flex flex-col"
+      className="fixed inset-0 z-[100] bg-black/80 flex flex-col"
       onClick={onClose}
     >
       {/* Toolbar */}
@@ -195,6 +209,16 @@ function PdfViewer({ song, onClose }: { song: Song; onClose: () => void }) {
           </div>
         )}
 
+        {ytError && !ytVideoId && (
+          <p
+            role="status"
+            className="absolute bottom-4 right-4 left-4 sm:left-auto sm:w-80 rounded-xl bg-black text-white text-sm px-4 py-3 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {t('lyrics.video_not_found')}
+          </p>
+        )}
+
         {/* Floating YouTube mini-player */}
         <AnimatePresence>
           {ytVideoId && (
@@ -217,7 +241,7 @@ function PdfViewer({ song, onClose }: { song: Song; onClose: () => void }) {
               </div>
               <div className="aspect-video">
                 <iframe
-                  src={`https://www.youtube.com/embed/${ytVideoId}?autoplay=1`}
+                  src={`https://www.youtube.com/embed/${ytVideoId}?autoplay=1&playsinline=1&rel=0`}
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
                   className="w-full h-full"
