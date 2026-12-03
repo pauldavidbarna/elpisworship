@@ -17,9 +17,23 @@ import { OUTLINE_FILL } from '@/lib/motion';
 
 interface IGPost {
   id: string;
-  mediaType: string;
+  postId: string;
   imageUrl: string;
   permalink: string;
+}
+
+// Pick `count` photos at random, spread across posts: shuffle each post's photos, then take
+// one from each post in turn, so ten picks never all come from the same carousel.
+function pickInstagram(all: IGPost[], count: number): IGPost[] {
+  const shuffle = <T,>(a: T[]) => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
+  const byPost = new Map<string, IGPost[]>();
+  for (const p of all) byPost.set(p.postId ?? p.id, [...(byPost.get(p.postId ?? p.id) ?? []), p]);
+  const queues = shuffle([...byPost.values()].map(shuffle));
+  const picked: IGPost[] = [];
+  while (picked.length < count && queues.some((q) => q.length)) {
+    for (const q of queues) { const next = q.shift(); if (next) picked.push(next); if (picked.length === count) break; }
+  }
+  return shuffle(picked);
 }
 
 const Index = () => {
@@ -42,7 +56,7 @@ const Index = () => {
 
   useEffect(() => {
     fetchCached<IGPost[]>('/api/instagram-feed')
-      .then((data) => { if (Array.isArray(data)) setIgPosts(data.slice(0, 6)); })
+      .then((data) => { if (Array.isArray(data)) setIgPosts(pickInstagram(data, 10)); })
       .catch(() => {});
   }, []);
 
@@ -211,9 +225,9 @@ const Index = () => {
                 </a>
               </Button>
             </div>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
               {igPosts.map((post, index) => (
-                <ClipReveal key={post.id} delay={(index % 6) * 0.05}>
+                <ClipReveal key={post.id} delay={(index % 5) * 0.05} className={index >= 6 ? 'hidden lg:block' : undefined}>
                   <a
                     href={post.permalink}
                     target="_blank"

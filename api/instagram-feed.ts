@@ -9,26 +9,24 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       throw new Error(`HTTP ${response.status}`);
     }
 
-    const raw = data as { posts?: Array<{
-      id: string;
-      mediaType: string;
-      sizes: { medium?: { mediaUrl: string } };
-      permalink: string;
-    }> } | Array<{
-      id: string;
-      mediaType: string;
-      sizes: { medium?: { mediaUrl: string } };
-      permalink: string;
-    }>;
-
+    type Media = { id: string; mediaType: string; sizes?: { medium?: { mediaUrl?: string } } };
+    type Post = Media & { permalink: string; children?: Media[] };
+    const raw = data as { posts?: Post[] } | Post[];
     const items = Array.isArray(raw) ? raw : (raw.posts ?? []);
 
-    const posts = items.slice(0, 9).map((p) => ({
-      id: p.id,
-      mediaType: p.mediaType,
-      imageUrl: p.sizes?.medium?.mediaUrl,
-      permalink: p.permalink,
-    })).filter((p) => p.imageUrl);
+    // Every photo, not just the cover: carousels are flattened into their images, each
+    // linking back to its post. Video slides are skipped (no reliable still frame).
+    const posts = items.flatMap((post) => {
+      const media = post.mediaType === 'CAROUSEL_ALBUM' && post.children?.length ? post.children : [post];
+      return media
+        .filter((m) => m.mediaType === 'IMAGE' && m.sizes?.medium?.mediaUrl)
+        .map((m) => ({
+          id: m.id,
+          postId: post.id,
+          imageUrl: m.sizes!.medium!.mediaUrl!,
+          permalink: post.permalink,
+        }));
+    });
 
     res.setHeader('Cache-Control', 's-maxage=3600, stale-while-revalidate');
     return res.status(200).json(posts);
