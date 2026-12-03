@@ -4,7 +4,6 @@ import { useFocusTrap } from '@/hooks/useFocusTrap';
 import { useTranslation } from 'react-i18next';
 import { Play, X, ExternalLink, Youtube, RefreshCw } from 'lucide-react';
 import { Layout } from '@/components/layout';
-import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { fetchCached } from '@/lib/apiCache';
 import { trackEvent } from '@/hooks/useAnalytics';
@@ -80,15 +79,7 @@ const ElpisPlay = () => {
             // Same grid and card size as the loaded videos, so nothing moves when they arrive.
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" aria-busy="true" aria-label={t('play.title')}>
               {Array.from({ length: 6 }, (_, i) => (
-                <Card key={i} className="overflow-hidden">
-                  <div className="aspect-video bg-muted animate-pulse motion-reduce:animate-none" />
-                  <CardContent className="p-4">
-                    <div className="min-h-10 space-y-2">
-                      <div className="h-3.5 rounded bg-muted animate-pulse motion-reduce:animate-none" />
-                      <div className="h-3.5 w-2/3 rounded bg-muted animate-pulse motion-reduce:animate-none" />
-                    </div>
-                  </CardContent>
-                </Card>
+                <div key={i} className="aspect-video rounded-2xl bg-muted animate-pulse motion-reduce:animate-none" />
               ))}
             </div>
           ) : error ? (
@@ -113,27 +104,22 @@ const ElpisPlay = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {videos.map((video, index) => (
                 <ClipReveal key={video.videoId} delay={(index % 3) * 0.08}>
-                  <Card
-                    className="overflow-hidden cursor-pointer group transition-colors hover:border-foreground/25"
+                  {/* Thumbnail-led card: title over the frame, play button always visible (pattern from 21st.dev "Video Thumbnail Player") */}
+                  <button
+                    type="button"
                     onClick={() => { setActiveVideo(video); trackEvent('video_play', { video_title: video.title, video_id: video.videoId }); }}
+                    aria-label={`${t('play.title')}: ${video.title}`}
+                    className="group relative block w-full aspect-video overflow-hidden rounded-2xl bg-muted text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                   >
-                    <div className="relative aspect-video bg-muted">
-                      <img
-                        src={video.thumbnail}
-                        alt={video.title}
-                        loading="lazy"
-                        className="w-full h-full object-cover"
-                      />
-                      <div className="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                        <div className="w-14 h-14 rounded-full bg-primary flex items-center justify-center">
-                          <Play className="h-6 w-6 text-white ml-1" />
-                        </div>
-                      </div>
-                    </div>
-                    <CardContent className="p-4">
-                      <p className="font-medium text-sm line-clamp-2 min-h-10">{video.title}</p>
-                    </CardContent>
-                  </Card>
+                    <img src={video.thumbnail} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
+                    <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent opacity-90 transition-opacity duration-200 group-hover:opacity-100" aria-hidden="true" />
+                    <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 text-white">
+                      <span className="min-w-0 font-semibold text-sm leading-snug line-clamp-2">{video.title.replace(/\s*[-–]\s*Elpis Worship.*$/i, '')}</span>
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-black transition-transform duration-200 ease-out group-hover:scale-110" aria-hidden="true">
+                        <Play className="h-4 w-4 fill-current ml-0.5" />
+                      </span>
+                    </span>
+                  </button>
                 </ClipReveal>
               ))}
             </div>

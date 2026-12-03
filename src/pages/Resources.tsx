@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Image, Calendar, Megaphone, X, ChevronLeft, ChevronRight, MapPin, Clock, Ticket } from 'lucide-react';
+import { Image, Calendar, ArrowRight, Megaphone, X, ChevronLeft, ChevronRight, MapPin, Clock, Ticket } from 'lucide-react';
 
 function EventTimes({ times }: { times?: string[] }) {
   if (!times || times.length === 0) return null;
@@ -123,38 +123,31 @@ const Resources = () => {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {photos.map((gallery, index) => (
                   <ClipReveal key={gallery.id} delay={(index % 3) * 0.08}>
-                    <Card className="h-full overflow-hidden transition-colors hover:border-foreground/25">
-                      {/* Cover image or placeholder */}
-                      <div className="aspect-video overflow-hidden bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
-                        {gallery.images.length > 0
-                          ? <LazyImage src={gallery.images[0]} alt={gallery.title} loading="lazy" wrapperClassName="w-full h-full" className="w-full h-full object-cover" onClick={() => openLightbox(gallery.images, 0, gallery.title)} />
-                          : <Image className="h-12 w-12 text-primary/30" />
-                        }
-                      </div>
-                      <CardContent className="p-4">
-                        <h3 className="font-display font-semibold">{gallery.title}</h3>
-                        <p className="text-sm text-muted-foreground mb-3">{gallery.images.length} {gallery.images.length === 1 ? t('resources.photo') : t('resources.photos_count')}</p>
-                        {/* Thumbnail strip */}
+                    {/* Image-led card: the cover photo is the card, title and count sit on it (pattern from 21st.dev "Gallery with image cards") */}
+                    <button
+                      type="button"
+                      onClick={() => gallery.images.length > 0 && openLightbox(gallery.images, 0, gallery.title)}
+                      disabled={gallery.images.length === 0}
+                      className="group relative block w-full aspect-[4/5] overflow-hidden rounded-2xl bg-muted text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    >
+                      {gallery.images.length > 0
+                        ? <LazyImage src={gallery.images[0]} alt="" loading="lazy" wrapperClassName="absolute inset-0" className="w-full h-full object-cover" />
+                        : <span className="absolute inset-0 flex items-center justify-center"><Image className="h-12 w-12 text-muted-foreground/40" aria-hidden="true" /></span>
+                      }
+                      {/* Legibility scrim; deepens a little on hover instead of the photo moving */}
+                      <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent opacity-90 transition-opacity duration-200 group-hover:opacity-100" aria-hidden="true" />
+                      <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 text-white">
+                        <span className="min-w-0">
+                          <span className="block font-display text-lg font-semibold leading-snug break-words">{gallery.title}</span>
+                          <span className="mt-1 block text-sm text-white/75">
+                            {gallery.images.length} {gallery.images.length === 1 ? t('resources.photo') : t('resources.photos_count')}
+                          </span>
+                        </span>
                         {gallery.images.length > 0 && (
-                          <div className="grid grid-cols-4 gap-1">
-                            {gallery.images.slice(0, 4).map((src, idx) => (
-                              <div
-                                key={idx}
-                                className="aspect-square overflow-hidden rounded cursor-pointer relative"
-                                onClick={() => openLightbox(gallery.images, idx, gallery.title)}
-                              >
-                                <LazyImage src={src} alt={gallery.title} loading="lazy" wrapperClassName="w-full h-full" className="w-full h-full object-cover" />
-                                {idx === 3 && gallery.images.length > 4 && (
-                                  <div className="absolute inset-0 bg-black/50 flex items-center justify-center text-white font-bold text-sm">
-                                    +{gallery.images.length - 4}
-                                  </div>
-                                )}
-                              </div>
-                            ))}
-                          </div>
+                          <ArrowRight className="h-5 w-5 shrink-0 transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
                         )}
-                      </CardContent>
-                    </Card>
+                      </span>
+                    </button>
                   </ClipReveal>
                 ))}
               </div>
