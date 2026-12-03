@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Image, Video, Calendar, Megaphone, X, ChevronLeft, ChevronRight, MapPin, Clock, Ticket } from 'lucide-react';
+import { Image, Calendar, Megaphone, X, ChevronLeft, ChevronRight, MapPin, Clock, Ticket } from 'lucide-react';
 
 function EventTimes({ times }: { times?: string[] }) {
   if (!times || times.length === 0) return null;
@@ -17,43 +17,20 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { isUpcomingEvent, isPastEvent, type Announcement, type Video as VideoType } from '@/lib/resourcesData';
+import { isUpcomingEvent, isPastEvent, type Announcement } from '@/lib/resourcesData';
 import { useResourcesData } from '@/hooks/useResourcesData';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
 import LazyImage from '@/components/ui/lazy-image';
-import { getVideoURL } from '@/lib/videoDB';
 import { trackEvent } from '@/hooks/useAnalytics';
 import { ClipReveal, RevealText } from '@/components/motion';
 
-function VideoPlayer({ video }: { video: VideoType }) {
-  const [url, setUrl] = useState<string | null>(null);
-
-  useEffect(() => {
-    getVideoURL(video.dbKey).then(setUrl);
-  }, [video.dbKey]);
-
-  return (
-    <Card className="overflow-hidden border-0 shadow-lg">
-      <div className="aspect-video bg-muted flex items-center justify-center">
-        {url
-          ? <video src={url} controls className="w-full h-full object-contain bg-black" />
-          : <Video className="h-12 w-12 text-muted-foreground/30" />
-        }
-      </div>
-      <CardContent className="p-4">
-        <h3 className="font-display font-semibold">{video.title}</h3>
-      </CardContent>
-    </Card>
-  );
-}
-
 const Resources = () => {
-  usePageMeta('Resources', 'Browse Elpis Worship photos, videos, upcoming events and announcements.');
+  usePageMeta('Resources', 'Browse Elpis Worship photos, upcoming events and announcements.');
   const { t, i18n } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState(() => searchParams.get('announcement') ? 'announcements' : 'photos');
-  const { photos: rawPhotos, videos, events: allEvents, announcements: rawAnnouncements } = useResourcesData();
+  const { photos: rawPhotos, events: allEvents, announcements: rawAnnouncements } = useResourcesData();
   const photos = [...rawPhotos].reverse();
   const announcements = [...rawAnnouncements].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   const events = {
@@ -126,14 +103,10 @@ const Resources = () => {
       <section className="py-20">
         <div className="container mx-auto px-4">
           <Tabs value={activeTab} onValueChange={(tab) => { setActiveTab(tab); trackEvent('tab_view', { tab_name: tab, page: 'resources' }); }} className="max-w-5xl mx-auto">
-            <TabsList className="grid grid-cols-4 w-full mb-8">
+            <TabsList className="grid grid-cols-3 w-full mb-8">
               <TabsTrigger value="photos" className="flex items-center gap-2">
                 <Image className="h-4 w-4" />
                 <span className="hidden sm:inline">{t('resources.photos')}</span>
-              </TabsTrigger>
-              <TabsTrigger value="videos" className="flex items-center gap-2">
-                <Video className="h-4 w-4" />
-                <span className="hidden sm:inline">{t('resources.videos')}</span>
               </TabsTrigger>
               <TabsTrigger value="events" className="flex items-center gap-2">
                 <Calendar className="h-4 w-4" />
@@ -182,17 +155,6 @@ const Resources = () => {
                         )}
                       </CardContent>
                     </Card>
-                  </ClipReveal>
-                ))}
-              </div>
-            </TabsContent>
-
-            {/* Videos Tab */}
-            <TabsContent value="videos">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {videos.map((video, index) => (
-                  <ClipReveal key={video.id} delay={(index % 2) * 0.08}>
-                    <VideoPlayer video={video} />
                   </ClipReveal>
                 ))}
               </div>
