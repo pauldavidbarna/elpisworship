@@ -3,7 +3,7 @@ import { Coffee, ExternalLink } from 'lucide-react';
 import { Layout } from '@/components/layout';
 import { PageHero } from '@/components/PageHero';
 import { Button } from '@/components/ui/button';
-import { ClipReveal, PopIn, RevealText } from '@/components/motion';
+import { PopIn, RevealText } from '@/components/motion';
 import { usePageMeta } from '@/hooks/usePageMeta';
 
 const Donate = () => {
@@ -38,16 +38,13 @@ const Donate = () => {
         </div>
       </section>
 
-      {/* Why Support */}
-      <section className="py-20 bg-muted/50">
-        <div className="container mx-auto px-4">
-          <div>
-            <RevealText
-              as="h2"
-              text={t('donate.why_support')}
-              className="font-display text-[32px] md:text-[44px] font-semibold mb-12 text-center"
-            />
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-10">
+      {/* Why Support: heading on the left, numbered rows on hairlines on the right */}
+      <section className="py-20 md:py-28 border-t border-border">
+        <div className="container mx-auto px-4 grid gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16">
+          <div className="md:sticky md:top-28 md:self-start">
+            <RevealText as="h2" text={t('donate.why_support')} className="font-display text-[32px] md:text-[44px] font-semibold leading-tight tracking-tight" />
+          </div>
+          <ol className="divide-y divide-border border-y border-border">
               {[
                 {
                   title: t('donate.support_1_title'),
@@ -62,16 +59,15 @@ const Donate = () => {
                   description: t('donate.support_3_desc'),
                 },
               ].map((item, index) => (
-                <ClipReveal key={item.title} delay={index * 0.1}>
-                  <div className="h-full border-t border-foreground/15 pt-6">
-                    <span className="font-display text-sm font-semibold text-primary-ink" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                    <h3 className="font-display font-semibold text-xl mt-2 mb-2">{item.title}</h3>
-                    <p className="text-muted-foreground">{item.description}</p>
-                  </div>
-                </ClipReveal>
-              ))}
-            </div>
-          </div>
+              <li key={item.title} className="grid grid-cols-[3rem_minmax(0,1fr)] gap-4 py-7">
+                <span className="font-display text-lg font-semibold text-primary-ink" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                <div>
+                  <h3 className="font-display text-xl font-semibold">{item.title}</h3>
+                  <p className="mt-1 text-muted-foreground">{item.description}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
     </Layout>

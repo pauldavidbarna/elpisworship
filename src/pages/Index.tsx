@@ -132,26 +132,22 @@ const Index = () => {
       </section>
 
       {/* Who We Are Preview */}
-      <section className="py-20 md:py-32">
-        <div className="container mx-auto px-4">
-          <div className="max-w-3xl mx-auto text-center">
-            <RevealText
-              as="h2"
-              text={t('home.who_we_are_title')}
-              className="font-display text-[32px] md:text-[44px] font-semibold mb-6"
-            />
+      <section className="py-20 md:py-28">
+        <div className="container mx-auto px-4 grid gap-6 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16">
+          <RevealText as="h2" text={t('home.who_we_are_title')} className="font-display text-[32px] md:text-[44px] font-semibold leading-tight tracking-tight" />
+          <div className="md:pt-2">
             <RevealText
               as="p"
               split={false}
               text={t('home.who_we_are_text')}
               delay={0.2}
-              className="text-lg md:text-xl text-muted-foreground mb-8 leading-relaxed max-w-[65ch] mx-auto"
+              className="text-lg md:text-xl text-muted-foreground mb-8 leading-relaxed"
             />
             <PopIn delay={0.3}>
               <Button asChild variant="outline" size="lg" className={OUTLINE_FILL}>
                 <Link to="/about">
                   {t('home.read_more')}
-                  <ArrowRight className="ml-2 h-4 w-4" />
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </Button>
             </PopIn>
@@ -161,7 +157,7 @@ const Index = () => {
 
       {/* From Elpis Play: three videos with the same cards as the Play page */}
       {videos.length > 0 && (
-        <section className="py-20">
+        <section className="py-20 border-t border-border">
           <div className="container mx-auto px-4">
             <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
               <div className="max-w-2xl">
@@ -187,105 +183,71 @@ const Index = () => {
       )}
 
       {/* Upcoming Events */}
-      {upcomingEvents.length > 0 && <section className="py-20">
+      {upcomingEvents.length > 0 && <section className="py-20 border-t border-border">
         <div className="container mx-auto px-4">
-          <div>
-            <RevealText
-              as="h2"
-              text={t('home.upcoming_events')}
-              className="font-display text-[32px] md:text-[44px] font-semibold text-center mb-12"
-            />
-
-            <div className="max-w-3xl mx-auto">
-              <EventList events={upcomingEvents} />
-            </div>
-
-            <div className="text-center mt-10">
-              <PopIn>
-                <Button asChild variant="outline" className={OUTLINE_FILL}>
-                  <Link to="/resources">
-                    {t('home.view_all_events')}
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Link>
-                </Button>
-              </PopIn>
-            </div>
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+            <RevealText as="h2" text={t('home.upcoming_events')} className="font-display text-[32px] md:text-[44px] font-semibold leading-tight tracking-tight" />
+            <Button asChild variant="outline" className={OUTLINE_FILL}>
+              <Link to="/resources">
+                {t('home.view_all_events')}
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </Button>
           </div>
+          <EventList events={upcomingEvents} />
         </div>
       </section>}
 
-      {/* Instagram Grid */}
+      {/* Instagram: header row like the videos section, then one band of rounded portrait tiles */}
       {igPosts.length > 0 && (
-        <section className="py-20">
+        <section className="py-20 border-t border-border">
           <div className="container mx-auto px-4">
-            <div className="text-center mb-10">
-              <div className="flex items-center justify-center gap-2 mb-2">
-                <PopIn>
-                  <Instagram className="h-6 w-6 text-primary-ink" />
-                </PopIn>
-                <RevealText as="h2" text={t('home.instagram_title')} className="font-display text-[32px] md:text-[44px] font-semibold" />
-              </div>
+            <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
+              <RevealText as="h2" text={t('home.instagram_title')} className="font-display text-[32px] md:text-[44px] font-semibold leading-tight tracking-tight" />
+              <Button asChild variant="outline" className={OUTLINE_FILL}>
+                <a href="https://instagram.com/elpisworship" target="_blank" rel="noopener noreferrer">
+                  <Instagram className="h-4 w-4" aria-hidden="true" />
+                  {t('home.instagram_cta')}
+                </a>
+              </Button>
             </div>
-            <div className="grid grid-cols-3 gap-1 sm:gap-2 max-w-3xl mx-auto">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
               {igPosts.map((post, index) => (
-                <ClipReveal key={post.id} delay={(index % 3) * 0.08} className="bg-muted" innerClassName="relative">
+                <ClipReveal key={post.id} delay={(index % 6) * 0.05}>
                   <a
                     href={post.permalink}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="relative block overflow-hidden group" style={{ aspectRatio: '4/5' }}
+                    className="group relative block aspect-[4/5] overflow-hidden rounded-2xl bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                   >
-                    <img
-                      src={post.imageUrl}
-                      alt="Elpis Worship on Instagram"
-                      loading="lazy"
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <Instagram className="h-8 w-8 text-white" />
-                    </div>
+                    <img src={post.imageUrl} alt="Elpis Worship on Instagram" loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
+                    <span className="absolute inset-0 bg-black/0 transition-colors duration-200 group-hover:bg-black/25" aria-hidden="true" />
+                    <Instagram className="absolute right-3 top-3 h-5 w-5 text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100 [@media(hover:none)]:hidden" aria-hidden="true" />
                   </a>
                 </ClipReveal>
               ))}
-            </div>
-            <div className="text-center mt-8">
-              <PopIn>
-                <Button asChild variant="outline" size="lg" className={OUTLINE_FILL}>
-                  <a href="https://instagram.com/elpisworship" target="_blank" rel="noopener noreferrer">
-                    <Instagram className="mr-2 h-4 w-4" />
-                    {t('home.instagram_cta')}
-                  </a>
-                </Button>
-              </PopIn>
             </div>
           </div>
         </section>
       )}
 
-      {/* Call to Action */}
-      <section className="py-20 md:py-32 hero-gradient text-white">
-        <div className="container mx-auto px-4 text-center">
-          <div className="max-w-3xl mx-auto">
-            <RevealText
-              as="h2"
-              text={t('about.motto')}
-              className="font-display text-[32px] md:text-[44px] font-semibold mb-6"
-            />
+      {/* Support: big title on the left, why and the action on the right */}
+      <section className="py-20 md:py-28 border-t border-border">
+        <div className="container mx-auto px-4 grid gap-8 md:grid-cols-2 md:gap-16">
+          <RevealText as="h2" text={t('donate.title')} className="font-display text-[36px] md:text-[56px] font-bold leading-[1.05] tracking-tight" />
+          <div className="md:pt-2">
             <RevealText
               as="p"
               split={false}
               text={t('donate.message')}
               delay={0.2}
-              className="text-lg text-white/80 mb-8"
+              className="text-lg md:text-xl text-muted-foreground leading-relaxed mb-8"
             />
             <PopIn delay={0.3}>
-              <Button
-                asChild
-                size="lg"
-                className="btn-fill text-lg px-8 py-6 bg-primary hover:bg-primary"
-              >
+              <Button asChild size="lg" className="btn-fill px-7 text-base">
                 <Link to="/donate">
                   {t('donate.cta')}
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </Button>
             </PopIn>

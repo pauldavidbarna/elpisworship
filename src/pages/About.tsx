@@ -45,63 +45,47 @@ const About = () => {
     <Layout>
       <PageHero title={t('about.title')} subtitle={t('about.motto')} />
 
-      {/* Who We Are */}
-      <section className="py-20">
-        <div className="container mx-auto px-4">
-          <div className="max-w-3xl mx-auto">
-            <RevealText
-              as="h2"
-              text={t('about.who_we_are')}
-              className="font-display text-[32px] md:text-[44px] font-semibold mb-8 text-center"
-            />
-            <RevealText
-              as="p"
-              split={false}
-              text={t('about.who_we_are_text')}
-              delay={0.2}
-              className="text-lg text-muted-foreground leading-relaxed max-w-[65ch] mx-auto"
-            />
-          </div>
+      {/* Who We Are: heading left, story right */}
+      <section className="py-20 md:py-28">
+        <div className="container mx-auto px-4 grid gap-6 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16">
+          <RevealText as="h2" text={t('about.who_we_are')} className="font-display text-[32px] md:text-[44px] font-semibold leading-tight tracking-tight" />
+          <RevealText
+            as="p"
+            split={false}
+            text={t('about.who_we_are_text')}
+            delay={0.2}
+            className="text-lg md:text-xl text-muted-foreground leading-relaxed md:pt-2"
+          />
         </div>
       </section>
 
-      {/* Our Name */}
-      <section className="py-20 bg-muted/50">
-        <div className="container mx-auto px-4">
-          <div className="max-w-3xl mx-auto text-center">
-            <RevealText
-              as="h2"
-              text={t('about.our_name')}
-              className="font-display text-[32px] md:text-[44px] font-semibold mb-8"
-            />
-            <div className="inline-block mb-8">
-              <RevealText
-                text="ελπίς"
-                delay={0.2}
-                className="text-6xl md:text-8xl font-display font-black text-primary-ink"
-              />
-            </div>
+      {/* Our Name: story on the left, the word itself in a dark rounded panel on the right */}
+      <section className="py-20 md:py-28 border-t border-border">
+        <div className="container mx-auto px-4 grid gap-10 md:grid-cols-2 md:items-center md:gap-16">
+          <div>
+            <RevealText as="h2" text={t('about.our_name')} className="font-display text-[32px] md:text-[44px] font-semibold leading-tight tracking-tight mb-6" />
             <RevealText
               as="p"
               split={false}
               text={t('about.our_name_text')}
-              delay={0.3}
-              className="text-lg text-muted-foreground leading-relaxed max-w-[65ch] mx-auto"
+              delay={0.2}
+              className="text-lg md:text-xl text-muted-foreground leading-relaxed"
             />
           </div>
+          <ClipReveal>
+            <div className="flex aspect-[4/3] items-center justify-center rounded-[28px] bg-secondary">
+              <span lang="el" className="font-display text-[88px] sm:text-[120px] lg:text-[150px] font-black leading-none tracking-tight text-primary">ελπίς</span>
+            </div>
+          </ClipReveal>
         </div>
       </section>
 
       {/* Our Mission */}
-      <section className="py-20">
+      <section className="py-20 md:py-28 border-t border-border">
         <div className="container mx-auto px-4">
-          <div>
-            <RevealText
-              as="h2"
-              text={t('about.our_mission')}
-              className="font-display text-[32px] md:text-[44px] font-semibold mb-12 text-center"
-            />
-            <div className="max-w-3xl mx-auto border-t border-border">
+          <div className="grid gap-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16">
+            <RevealText as="h2" text={t('about.our_mission')} className="font-display text-[32px] md:text-[44px] font-semibold leading-tight tracking-tight" />
+            <div className="border-t border-border">
               {missionItems.map((item, index) => (
                 <ClipReveal key={item.title} delay={index * 0.1}>
                   <div className="grid grid-cols-1 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-2 md:gap-10 py-8 border-b border-border">
@@ -121,14 +105,10 @@ const About = () => {
       </section>
 
       {/* Meet the Team */}
-      <section className="py-20 bg-muted/50">
+      <section className="py-20 md:py-28 border-t border-border">
         <div className="container mx-auto px-4">
           <div>
-            <RevealText
-              as="h2"
-              text={t('about.meet_the_team')}
-              className="font-display text-[32px] md:text-[44px] font-semibold mb-12 text-center"
-            />
+            <RevealText as="h2" text={t('about.meet_the_team')} className="font-display text-[32px] md:text-[44px] font-semibold leading-tight tracking-tight mb-10" />
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-4 gap-y-8">
               {shuffledTeam.map((member, index) => (
                 <ClipReveal key={member.id} delay={(index % 4) * 0.08} className="group">
