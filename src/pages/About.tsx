@@ -7,7 +7,6 @@ import LazyImage from '@/components/ui/lazy-image';
 import { useResourcesData } from '@/hooks/useResourcesData';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { ClipReveal, RevealText } from '@/components/motion';
-import bandPhoto from '@/assets/hero-worship.jpg';
 
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];
@@ -44,22 +43,14 @@ const About = () => {
 
   return (
     <Layout>
-      {/* Hero: the band on stage, so the page opens with who we are */}
-      <section className="relative min-h-[70svh] flex items-end overflow-hidden bg-black text-white">
-        <img
-          src={bandPhoto}
-          alt=""
-          fetchPriority="high"
-          className="absolute inset-0 w-full h-full object-cover"
-          style={{ objectPosition: '50% 35%' }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/10" />
-        <div className="relative container mx-auto px-4 pb-14 md:pb-20 pt-32">
+      {/* Hero */}
+      <section className="py-14 md:py-20 hero-gradient text-white">
+        <div className="container mx-auto px-4 text-center">
           <RevealText
             as="h1"
             trigger="mount"
             text={t('about.title')}
-            className="font-display text-[42px] md:text-[62px] font-bold mb-4"
+            className="font-display text-[42px] md:text-[62px] font-bold mb-6"
           />
           <RevealText
             as="p"
@@ -67,7 +58,7 @@ const About = () => {
             trigger="mount"
             text={t('about.motto')}
             delay={0.35}
-            className="text-xl text-white/85"
+            className="text-xl text-white/80"
           />
         </div>
       </section>
