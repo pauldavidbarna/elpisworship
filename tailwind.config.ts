@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import tailwindcssAnimate from "tailwindcss-animate";
 
 export default {
   darkMode: ["class"],
@@ -18,8 +19,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ["Noto Sans", "sans-serif"],
-        display: ["Montserrat", "sans-serif"],
+        // Montserrat has no Greek, so headings and text share Noto Sans (Greek + Latin).
+        sans: ["Noto Sans", "system-ui", "-apple-system", "Segoe UI", "Roboto", "Arial", "sans-serif"],
+        display: ["Noto Sans", "system-ui", "-apple-system", "Segoe UI", "Roboto", "Arial", "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -95,5 +97,5 @@ export default {
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [tailwindcssAnimate],
 } satisfies Config;

@@ -6,8 +6,6 @@
    Modern & Dramatic - Turquoise accents with dark contrast
 */
 
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;900&family=Noto+Sans:wght@300;400;500;600;700&display=swap');
-
 @layer base {
   :root {
     /* Core palette */
@@ -148,7 +146,6 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    font-family: 'Noto Sans', sans-serif;
     font-size: 16px;
     transition: background-color 0.3s ease, color 0.3s ease;
   }
@@ -160,8 +157,7 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Montserrat', sans-serif;
-    @apply font-semibold tracking-tight;
+    @apply font-display font-semibold tracking-tight;
   }
 }
 

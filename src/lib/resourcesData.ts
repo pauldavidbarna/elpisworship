@@ -151,7 +151,9 @@ export function getResourcesData(): ResourcesData {
       currentData = parsed;
       return parsed;
     }
-  } catch {}
+  } catch {
+    // Unreadable cache: fall back to the defaults below.
+  }
   currentData = { ...defaultData, songs: readSongsCache() };
   return currentData;
 }
@@ -195,7 +197,9 @@ export function saveResourcesData(data: ResourcesData): void {
   currentData = data;
   try {
     localStorage.setItem(SONGS_CACHE_KEY, JSON.stringify(data.songs ?? []));
-  } catch {}
+  } catch {
+    // Storage full or blocked: the song list just won't be cached for next visit.
+  }
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch (err) {
