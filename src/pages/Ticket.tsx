@@ -86,14 +86,14 @@ const Ticket = () => {
               </div>
             )}
             <CardContent className="p-6">
-              <p className="text-xs font-bold uppercase tracking-wider text-primary">{ticketEvent.title[lang]}</p>
+              <p className="text-sm font-semibold text-primary-ink">{ticketEvent.title[lang]}</p>
               <h1 className="font-display text-2xl md:text-3xl font-bold mt-1 break-words">{holder}</h1>
               {ticket.guestName && <p className="text-sm text-muted-foreground mt-1 break-words">{ticket.guestName}</p>}
-              <p className="text-sm text-primary font-medium mt-1">{t('tickets.ticket_admits', { count: ticket.guests })}</p>
+              <p className="text-sm text-primary-ink font-medium mt-1">{t('tickets.ticket_admits', { count: ticket.guests })}</p>
 
               {ticket.checkedInAt && (
                 <div className="mt-4 flex items-center gap-2 rounded-lg bg-primary/10 text-foreground px-3 py-2 text-sm font-medium">
-                  <CheckCircle2 className="h-4 w-4 text-primary" />
+                  <CheckCircle2 className="h-4 w-4 text-primary-ink" />
                   {t('tickets.ticket_used', { time: formatEventTime(ticket.checkedInAt, lang) })}
                 </div>
               )}

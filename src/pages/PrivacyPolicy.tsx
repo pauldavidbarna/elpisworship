@@ -14,7 +14,7 @@ const PrivacyPolicy = () => {
       <section className="py-20 md:py-28 hero-gradient text-white text-center">
         <div className="container mx-auto px-4">
           <PopIn trigger="mount" className="mb-4">
-            <Shield className="h-14 w-14 text-primary" />
+            <Shield className="h-14 w-14 text-primary-ink" />
           </PopIn>
           <RevealText
             as="h1"
@@ -48,9 +48,9 @@ function ContentEN() {
     <div className="space-y-8 text-muted-foreground leading-relaxed">
       <Block title="1. Who We Are">
         Elpis Worship is a Christian worship band based in Athens, Greece. This privacy policy applies to our website at{' '}
-        <a href="https://elpisworship.com" className="text-primary underline">elpisworship.com</a>.
+        <a href="https://elpisworship.com" className="text-primary-ink underline">elpisworship.com</a>.
         <br /><br />
-        Contact: <a href="mailto:worshipelpis@gmail.com" className="text-primary underline">worshipelpis@gmail.com</a>
+        Contact: <a href="mailto:worshipelpis@gmail.com" className="text-primary-ink underline">worshipelpis@gmail.com</a>
       </Block>
 
       <Block title="2. What Data We Collect">
@@ -70,13 +70,13 @@ function ContentEN() {
         <ul className="list-disc pl-6 mt-2 space-y-1">
           <li>
             <strong>Google Analytics 4</strong> — measures website traffic and user behavior.{' '}
-            <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-primary underline">
+            <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-primary-ink underline">
               Google Privacy Policy
             </a>
           </li>
           <li>
             <strong>Microsoft Clarity</strong> — records session data (anonymized) and heatmaps to improve user experience.{' '}
-            <a href="https://privacy.microsoft.com" target="_blank" rel="noopener noreferrer" className="text-primary underline">
+            <a href="https://privacy.microsoft.com" target="_blank" rel="noopener noreferrer" className="text-primary-ink underline">
               Microsoft Privacy Policy
             </a>
           </li>
@@ -99,7 +99,7 @@ function ContentEN() {
         </ul>
         <br />
         To exercise these rights, contact us at{' '}
-        <a href="mailto:worshipelpis@gmail.com" className="text-primary underline">worshipelpis@gmail.com</a>.
+        <a href="mailto:worshipelpis@gmail.com" className="text-primary-ink underline">worshipelpis@gmail.com</a>.
       </Block>
 
       <Block title="6. Data Retention">
@@ -118,9 +118,9 @@ function ContentGR() {
     <div className="space-y-8 text-muted-foreground leading-relaxed">
       <Block title="1. Ποιοι Είμαστε">
         Η Elpis Worship είναι μια χριστιανική ομάδα λατρείας με έδρα την Αθήνα. Αυτή η πολιτική απορρήτου αφορά τον ιστότοπό μας στη διεύθυνση{' '}
-        <a href="https://elpisworship.com" className="text-primary underline">elpisworship.com</a>.
+        <a href="https://elpisworship.com" className="text-primary-ink underline">elpisworship.com</a>.
         <br /><br />
-        Επικοινωνία: <a href="mailto:worshipelpis@gmail.com" className="text-primary underline">worshipelpis@gmail.com</a>
+        Επικοινωνία: <a href="mailto:worshipelpis@gmail.com" className="text-primary-ink underline">worshipelpis@gmail.com</a>
       </Block>
 
       <Block title="2. Ποια Δεδομένα Συλλέγουμε">
@@ -140,13 +140,13 @@ function ContentGR() {
         <ul className="list-disc pl-6 mt-2 space-y-1">
           <li>
             <strong>Google Analytics 4</strong> — μετράει την επισκεψιμότητα και τη συμπεριφορά χρηστών.{' '}
-            <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-primary underline">
+            <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-primary-ink underline">
               Πολιτική Απορρήτου Google
             </a>
           </li>
           <li>
             <strong>Microsoft Clarity</strong> — καταγράφει ανώνυμα δεδομένα συνεδρίας και χάρτες θερμότητας.{' '}
-            <a href="https://privacy.microsoft.com" target="_blank" rel="noopener noreferrer" className="text-primary underline">
+            <a href="https://privacy.microsoft.com" target="_blank" rel="noopener noreferrer" className="text-primary-ink underline">
               Πολιτική Απορρήτου Microsoft
             </a>
           </li>
@@ -169,7 +169,7 @@ function ContentGR() {
         </ul>
         <br />
         Για να ασκήσετε αυτά τα δικαιώματα, επικοινωνήστε μαζί μας στο{' '}
-        <a href="mailto:worshipelpis@gmail.com" className="text-primary underline">worshipelpis@gmail.com</a>.
+        <a href="mailto:worshipelpis@gmail.com" className="text-primary-ink underline">worshipelpis@gmail.com</a>.
       </Block>
 
       <Block title="6. Διατήρηση Δεδομένων">

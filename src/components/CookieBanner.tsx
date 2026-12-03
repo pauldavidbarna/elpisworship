@@ -54,7 +54,7 @@ const CookieBanner = () => {
           className="fixed bottom-0 left-0 right-0 z-[90] bg-background border-t border-border shadow-2xl"
         >
           <div className="container mx-auto px-4 py-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
-            <Cookie className="h-5 w-5 text-primary shrink-0 mt-0.5 sm:mt-0" />
+            <Cookie className="h-5 w-5 text-primary-ink shrink-0 mt-0.5 sm:mt-0" />
             <p className="text-sm text-muted-foreground flex-1">
               {t('cookie.message')}{' '}
               <Link to="/privacy" className="underline hover:text-foreground transition-colors">
@@ -63,10 +63,10 @@ const CookieBanner = () => {
               .
             </p>
             <div className="flex gap-2 shrink-0 w-full sm:w-auto">
-              <Button size="sm" variant="outline" className="flex-1 sm:flex-none" onClick={decline}>
+              <Button variant="outline" className="flex-1 sm:flex-none" onClick={decline}>
                 {t('cookie.decline')}
               </Button>
-              <Button size="sm" className="flex-1 sm:flex-none" onClick={accept}>
+              <Button className="flex-1 sm:flex-none" onClick={accept}>
                 {t('cookie.accept')}
               </Button>
             </div>

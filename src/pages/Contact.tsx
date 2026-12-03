@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
-import { Mail, Send, Instagram, Youtube, Music, Facebook } from 'lucide-react';
+import { Mail, Send, Instagram, Youtube, Music, Facebook, Loader2 } from 'lucide-react';
 import TikTokIcon from '@/components/TikTokIcon';
 import { Layout } from '@/components/layout';
 import { Card, CardContent } from '@/components/ui/card';
@@ -68,10 +68,10 @@ const Contact = () => {
   return (
     <Layout>
       {/* Hero */}
-      <section className="py-20 md:py-32 hero-gradient text-white">
+      <section className="py-14 md:py-20 hero-gradient text-white">
         <div className="container mx-auto px-4 text-center">
           <PopIn trigger="mount" className="mb-6">
-            <Mail className="h-16 w-16 text-primary" />
+            <Mail className="h-16 w-16 text-primary-ink" />
           </PopIn>
           <RevealText
             as="h1"
@@ -90,7 +90,7 @@ const Contact = () => {
             {/* Form */}
             <ClipReveal>
               <Card className="border-0 shadow-xl">
-                <CardContent className="p-8">
+                <CardContent className="p-5 sm:p-8">
                   <form onSubmit={handleSubmit} className="space-y-6">
                     <div className="space-y-2">
                       <Label htmlFor="name">{t('contact.name')}</Label>
@@ -137,7 +137,7 @@ const Contact = () => {
                     >
                       {isSubmitting ? (
                         <span className="flex items-center gap-2">
-                          <span className="animate-spin">⏳</span>
+                          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                           {t('contact.sending')}
                         </span>
                       ) : (

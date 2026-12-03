@@ -261,7 +261,7 @@ const Lyrics = () => {
       <section className="py-20 md:py-28 hero-gradient text-white text-center">
         <div className="container mx-auto px-4">
           <PopIn trigger="mount" className="mb-4">
-            <Music className="h-14 w-14 text-primary" />
+            <Music className="h-14 w-14 text-primary-ink" />
           </PopIn>
           <RevealText
             as="h1"
@@ -317,7 +317,7 @@ const Lyrics = () => {
                     <CardContent className="p-0">
                       <div className="flex items-center gap-3 px-5 py-4 hover:bg-muted/40 transition-colors">
                         <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                          <Music className="h-4 w-4 text-primary" />
+                          <Music className="h-4 w-4 text-primary-ink" />
                         </div>
                         <span className="font-medium flex-1">{songTitle(song)}</span>
                       </div>

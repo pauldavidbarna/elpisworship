@@ -28,7 +28,7 @@ export default function TicketsLogin({ onLogin }: { onLogin: (name: string, pass
     <Card className="w-full max-w-sm mx-auto shadow-xl">
       <CardHeader className="text-center">
         <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-2">
-          <Lock className="h-6 w-6 text-primary" />
+          <Lock className="h-6 w-6 text-primary-ink" />
         </div>
         <CardTitle>Tickets admin</CardTitle>
       </CardHeader>

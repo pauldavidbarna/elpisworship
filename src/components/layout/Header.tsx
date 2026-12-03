@@ -39,15 +39,15 @@ const Header = () => {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1">
+          <nav className="hidden lg:flex items-center gap-1">
             {navItems.map((item) => (
               <Link
                 key={item.path}
                 to={item.path}
                 className={cn(
-                  'px-4 py-2 text-[15px] font-medium transition-colors rounded-md',
+                  'px-4 py-2 text-[15px] font-medium whitespace-nowrap transition-colors rounded-md',
                   isActive(item.path)
-                    ? 'text-primary bg-primary/10'
+                    ? 'text-primary-ink bg-primary/10'
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                 )}
               >
@@ -57,13 +57,13 @@ const Header = () => {
           </nav>
 
           {/* Desktop Right Side */}
-          <div className="hidden md:flex items-center gap-2">
+          <div className="hidden lg:flex items-center gap-2">
             <ThemeToggle />
             <LanguageSwitch />
           </div>
 
           {/* Mobile Menu Button */}
-          <div className="flex md:hidden items-center gap-2">
+          <div className="flex lg:hidden items-center gap-2">
             <ThemeToggle />
             <LanguageSwitch />
             <Button
@@ -85,7 +85,7 @@ const Header = () => {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-background border-b border-border overflow-hidden"
+            className="lg:hidden bg-background border-b border-border overflow-hidden"
           >
             <nav className="container mx-auto px-4 py-4 flex flex-col gap-2">
               {navItems.map((item) => (
@@ -96,7 +96,7 @@ const Header = () => {
                   className={cn(
                     'px-4 py-3 text-base font-medium transition-colors rounded-md',
                     isActive(item.path)
-                      ? 'text-primary bg-primary/10'
+                      ? 'text-primary-ink bg-primary/10'
                       : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                   )}
                 >

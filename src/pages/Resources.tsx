@@ -170,7 +170,7 @@ const Resources = () => {
                                 className="aspect-square overflow-hidden rounded cursor-pointer relative"
                                 onClick={() => openLightbox(gallery.images, idx, gallery.title)}
                               >
-                                <LazyImage src={src} alt={gallery.title} loading="lazy" wrapperClassName="w-full h-full" className="w-full h-full object-cover hover:scale-105 transition-transform" />
+                                <LazyImage src={src} alt={gallery.title} loading="lazy" wrapperClassName="w-full h-full" className="w-full h-full object-cover" />
                                 {idx === 3 && gallery.images.length > 4 && (
                                   <div className="absolute inset-0 bg-black/50 flex items-center justify-center text-white font-bold text-sm">
                                     +{gallery.images.length - 4}
@@ -213,7 +213,7 @@ const Resources = () => {
                             <h4 className="font-semibold">{event.title}</h4>
                             <div className="flex flex-wrap gap-x-4 gap-y-1">
                               {event.locationUrl ? (
-                                <a href={event.locationUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-sm text-primary hover:underline">
+                                <a href={event.locationUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-sm text-primary-ink hover:underline">
                                   <MapPin className="h-3.5 w-3.5" />{event.location}
                                 </a>
                               ) : (
@@ -247,7 +247,7 @@ const Resources = () => {
                             <h4 className="font-semibold">{event.title}</h4>
                             <div className="flex flex-wrap gap-x-4 gap-y-1">
                               {event.locationUrl ? (
-                                <a href={event.locationUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-sm text-primary hover:underline">
+                                <a href={event.locationUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-sm text-primary-ink hover:underline">
                                   <MapPin className="h-3.5 w-3.5" />{event.location}
                                 </a>
                               ) : (
@@ -285,7 +285,7 @@ const Resources = () => {
                           <Badge variant="outline" className="shrink-0 text-xs">{formatDate(announcement.date)}</Badge>
                         </div>
                         <p className="text-muted-foreground text-sm flex-1 line-clamp-2">{announcement.content}</p>
-                        <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary">
+                        <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary-ink">
                           {t('resources.read_more')}
                         </span>
                       </CardContent>

@@ -10,24 +10,19 @@ const LanguageSwitch = () => {
     i18n.changeLanguage(newLang);
   };
 
+  const isEn = i18n.language === 'en';
+
+  // Plain text instead of flag emoji: flags render as letters on Windows and some Android phones.
   return (
     <Button
       variant="ghost"
-      size="sm"
+      size="icon"
       onClick={toggleLanguage}
-      className="font-medium text-sm gap-1"
+      className="font-semibold text-sm"
+      aria-label={isEn ? 'Αλλαγή γλώσσας σε Ελληνικά' : 'Switch language to English'}
+      lang={isEn ? 'el' : 'en'}
     >
-      {i18n.language === 'en' ? (
-        <>
-          <span>🇬🇷</span>
-          <span className="hidden sm:inline">GR</span>
-        </>
-      ) : (
-        <>
-          <span>🇬🇧</span>
-          <span className="hidden sm:inline">EN</span>
-        </>
-      )}
+      {isEn ? 'GR' : 'EN'}
     </Button>
   );
 };

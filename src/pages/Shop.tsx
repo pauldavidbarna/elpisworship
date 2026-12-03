@@ -56,7 +56,7 @@ const Shop = () => {
         </div>
         <div className="relative container mx-auto px-4 text-center text-white">
           <PopIn trigger="mount" className="mb-6">
-            <ShoppingBag className="h-16 w-16 text-primary" />
+            <ShoppingBag className="h-16 w-16 text-primary-ink" />
           </PopIn>
           <RevealText
             as="h1"
@@ -106,7 +106,7 @@ const Shop = () => {
                         {i18n.language === 'gr' ? product.descriptionGr : product.description}
                       </p>
                       
-                      <p className="text-3xl font-bold text-primary mb-6">
+                      <p className="text-3xl font-bold text-primary-ink mb-6">
                         €{product.price}
                       </p>
                       

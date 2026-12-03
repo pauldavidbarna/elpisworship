@@ -160,7 +160,7 @@ const Tickets = () => {
       <Layout>
         <section className="py-28 md:py-40 hero-gradient text-white">
           <div className="container mx-auto px-4 text-center max-w-xl">
-            <PopIn trigger="mount" className="mb-6"><TicketIcon className="h-14 w-14 text-primary" /></PopIn>
+            <PopIn trigger="mount" className="mb-6"><TicketIcon className="h-14 w-14 text-primary-ink" /></PopIn>
             <RevealText as="h1" trigger="mount" text={t('tickets.coming_soon_title')} className="font-display text-[36px] md:text-[52px] font-semibold mb-4" />
             <p className="text-white/70 mb-8">{t('tickets.coming_soon_text')}</p>
             <Button asChild>
@@ -195,9 +195,9 @@ const Tickets = () => {
               <ul className="space-y-4 mb-8">
                 {details.map(({ icon: Icon, label, value, extra }) => (
                   <li key={label} className="flex gap-3">
-                    <Icon className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                    <Icon className="h-5 w-5 text-primary-ink shrink-0 mt-0.5" />
                     <div>
-                      <p className="text-xs uppercase tracking-wider text-white/50">{label}</p>
+                      <p className="text-sm text-white/60">{label}</p>
                       <p className="font-medium">{value}</p>
                       {extra && <p className="text-sm text-white/60">{extra}</p>}
                     </div>
@@ -230,7 +230,7 @@ const Tickets = () => {
 
               {outcome?.kind === 'ok' || outcome?.kind === 'resent' ? (
                 <div className="text-center py-4">
-                  <PopIn trigger="mount" className="mb-4"><MailCheck className="h-14 w-14 text-primary" /></PopIn>
+                  <PopIn trigger="mount" className="mb-4"><MailCheck className="h-14 w-14 text-primary-ink" /></PopIn>
                   <h2 className="font-display text-2xl font-semibold mb-3">
                     {t(outcome.kind === 'ok' ? 'tickets.success_title' : 'tickets.resent_title')}
                   </h2>
@@ -307,7 +307,7 @@ const Tickets = () => {
                     <label className="flex items-start gap-3 text-sm leading-snug cursor-pointer">
                       <Checkbox checked={gdpr} onCheckedChange={(v) => setGdpr(v === true)} className="mt-0.5" aria-invalid={fieldError === 'gdpr'} />
                       <span>
-                        <Trans i18nKey="tickets.gdpr" components={{ privacy: <Link to="/privacy" className="underline hover:text-primary" target="_blank" /> }} />
+                        <Trans i18nKey="tickets.gdpr" components={{ privacy: <Link to="/privacy" className="underline hover:text-primary-ink" target="_blank" /> }} />
                       </span>
                     </label>
                     {errorText('gdpr')}

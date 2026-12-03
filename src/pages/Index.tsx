@@ -54,7 +54,7 @@ const Index = () => {
   return (
     <Layout>
       {/* Hero Section */}
-      <section className="relative h-[90vh] min-h-[600px] flex items-center justify-center overflow-hidden">
+      <section className="relative h-[90svh] min-h-[600px] flex items-center justify-center overflow-hidden">
         {/* Background Carousel */}
         <div className="absolute inset-0">
           {slides.map((slide, idx) => (
@@ -121,7 +121,7 @@ const Index = () => {
               split={false}
               text={t('home.who_we_are_text')}
               delay={0.2}
-              className="text-lg md:text-xl text-muted-foreground mb-8 leading-relaxed"
+              className="text-lg md:text-xl text-muted-foreground mb-8 leading-relaxed max-w-[65ch] mx-auto"
             />
             <PopIn delay={0.3}>
               <Button asChild variant="outline" size="lg" className={OUTLINE_FILL}>
@@ -150,7 +150,7 @@ const Index = () => {
                 <ClipReveal key={event.id} delay={(index % 3) * 0.1}>
                   <Card className="h-full hover:shadow-lg transition-shadow border-0 bg-card">
                     <CardContent className="p-6">
-                      <div className="flex items-center gap-2 text-primary text-sm font-medium mb-3">
+                      <div className="flex items-center gap-2 text-primary-ink text-sm font-medium mb-3">
                         <Calendar className="h-4 w-4" />
                         {formatDate(event.date)}
                       </div>
@@ -159,7 +159,7 @@ const Index = () => {
                       </h3>
                       <div className="flex flex-wrap gap-x-3 gap-y-1 mt-1">
                         {event.locationUrl ? (
-                          <a href={event.locationUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-sm text-primary hover:underline">
+                          <a href={event.locationUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-sm text-primary-ink hover:underline">
                             <MapPin className="h-3.5 w-3.5" />{event.location}
                           </a>
                         ) : (
@@ -199,7 +199,7 @@ const Index = () => {
             <div className="text-center mb-10">
               <div className="flex items-center justify-center gap-2 mb-2">
                 <PopIn>
-                  <Instagram className="h-6 w-6 text-primary" />
+                  <Instagram className="h-6 w-6 text-primary-ink" />
                 </PopIn>
                 <RevealText as="h2" text={t('home.instagram_title')} className="font-display text-[32px] md:text-[44px] font-semibold" />
               </div>
@@ -217,7 +217,7 @@ const Index = () => {
                       src={post.imageUrl}
                       alt="Elpis Worship on Instagram"
                       loading="lazy"
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                      className="w-full h-full object-cover"
                     />
                     <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                       <Instagram className="h-8 w-8 text-white" />

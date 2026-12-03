@@ -46,7 +46,7 @@ const Footer = () => {
                 <Link
                   key={link.path}
                   to={link.path}
-                  className="text-sm text-secondary-foreground/70 hover:text-primary transition-colors"
+                  className="text-sm text-secondary-foreground/70 hover:text-primary-ink transition-colors"
                 >
                   {link.label}
                 </Link>

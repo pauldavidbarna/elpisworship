@@ -149,7 +149,7 @@ export default function TicketsAdmin() {
           <h2 className="font-semibold text-lg">Tickets · {ticketEvent.title.en}</h2>
           <p className="text-xs text-muted-foreground">
             slug <code>{ticketEvent.slug}</code> ·{' '}
-            {ticketEvent.enabled ? <span className="text-primary">sign-ups open</span> : <span>hidden (enabled: false in src/config/ticketEvent.ts)</span>}
+            {ticketEvent.enabled ? <span className="text-primary-ink">sign-ups open</span> : <span>hidden (enabled: false in src/config/ticketEvent.ts)</span>}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

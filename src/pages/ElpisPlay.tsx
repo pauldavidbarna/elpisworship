@@ -43,10 +43,10 @@ const ElpisPlay = () => {
   return (
     <Layout>
       {/* Hero */}
-      <section className="py-20 md:py-28 hero-gradient text-white text-center">
+      <section className="py-14 md:py-20 hero-gradient text-white text-center">
         <div className="container mx-auto px-4">
           <PopIn trigger="mount" className="mb-4">
-            <Play className="h-14 w-14 text-primary" />
+            <Play className="h-14 w-14 text-primary-ink" />
           </PopIn>
           <RevealText
             as="h1"
@@ -103,7 +103,7 @@ const ElpisPlay = () => {
               {videos.map((video, index) => (
                 <ClipReveal key={video.videoId} delay={(index % 3) * 0.08}>
                   <Card
-                    className="overflow-hidden border-0 shadow-md hover:shadow-xl transition-all duration-300 cursor-pointer group"
+                    className="overflow-hidden border-0 shadow-md hover:shadow-xl transition duration-300 cursor-pointer group"
                     onClick={() => { setActiveVideo(video); trackEvent('video_play', { video_title: video.title, video_id: video.videoId }); }}
                   >
                     <div className="relative aspect-video bg-muted">
@@ -111,7 +111,7 @@ const ElpisPlay = () => {
                         src={video.thumbnail}
                         alt={video.title}
                         loading="lazy"
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        className="w-full h-full object-cover"
                       />
                       <div className="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                         <div className="w-14 h-14 rounded-full bg-primary flex items-center justify-center">

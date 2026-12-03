@@ -22,7 +22,9 @@
 
     /* Primary - Turquoise/Cyan accent */
     --primary: 183 100% 40%; /* #00c2cc */
-    --primary-foreground: 0 0% 100%;
+    --primary-foreground: 0 0% 0%; /* black on turquoise: 9.6:1 (white was 2.2:1) */
+    /* Turquoise used as text on light surfaces: darker so it reads at 4.5:1+ */
+    --primary-ink: 183 100% 22%;
 
     /* Secondary - Dark for contrast */
     --secondary: 0 0% 10%;
@@ -32,14 +34,14 @@
     --muted-foreground: 0 0% 40%;
 
     --accent: 183 100% 40%;
-    --accent-foreground: 0 0% 100%;
+    --accent-foreground: 0 0% 0%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
     --border: 210 20% 90%;
-    --input: 210 20% 90%;
-    --ring: 183 100% 40%;
+    --input: 210 8% 55%; /* field edges need 3:1 against the page */
+    --ring: 183 100% 22%; /* focus ring 3:1+ on light surfaces */
 
     --radius: 0.5rem;
 
@@ -54,7 +56,7 @@
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
     --sidebar-primary: 183 100% 40%;
-    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-primary-foreground: 0 0% 0%;
     --sidebar-accent: 240 4.8% 95.9%;
     --sidebar-accent-foreground: 240 5.9% 10%;
     --sidebar-border: 220 13% 91%;
@@ -73,6 +75,7 @@
 
     --primary: 183 100% 45%;
     --primary-foreground: 0 0% 0%;
+    --primary-ink: 183 100% 45%;
 
     --secondary: 0 0% 15%;
     --secondary-foreground: 0 0% 98%;
@@ -87,7 +90,7 @@
     --destructive-foreground: 0 0% 98%;
 
     --border: 0 0% 20%;
-    --input: 0 0% 20%;
+    --input: 0 0% 42%;
     --ring: 183 100% 45%;
 
     --sidebar-background: 0 0% 8%;
@@ -104,6 +107,22 @@
 @layer base {
   * {
     @apply border-border;
+  }
+
+  /* On the always-dark bands the bright turquoise already has contrast */
+  .hero-gradient, footer, .bg-secondary, .bg-black {
+    --primary-ink: var(--primary);
+    --ring: var(--primary);
+  }
+
+  /* Visible keyboard focus everywhere (components with their own ring keep it) */
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
+  html, body {
+    overflow-x: clip;
   }
 
   body {

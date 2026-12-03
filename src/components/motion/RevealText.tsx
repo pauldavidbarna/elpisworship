@@ -1,5 +1,5 @@
 import { ElementType, useRef } from 'react';
-import { motion, useInView } from 'framer-motion';
+import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { EASE_OUT } from '@/lib/motion';
 
 interface RevealTextProps {
@@ -21,6 +21,7 @@ const DURATION = 0.7;
 const RevealText = ({ as: Tag = 'span', text, trigger = 'view', split = true, delay = 0, className }: RevealTextProps) => {
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, margin: '0px 0px -10% 0px' });
+  const reduce = useReducedMotion();
   const play = trigger === 'mount' || inView;
 
   if (!split) {
@@ -28,7 +29,7 @@ const RevealText = ({ as: Tag = 'span', text, trigger = 'view', split = true, de
       <Tag ref={ref} className={className}>
         <motion.span
           className="block"
-          initial={{ opacity: 0, y: 8 }}
+          initial={reduce ? false : { opacity: 0, y: 8 }}
           animate={play ? { opacity: 1, y: 0 } : undefined}
           transition={{ duration: DURATION, delay, ease: EASE_OUT }}
         >
@@ -46,7 +47,7 @@ const RevealText = ({ as: Tag = 'span', text, trigger = 'view', split = true, de
           <span key={i} className="inline-block overflow-hidden align-bottom pb-[0.12em] -mb-[0.12em]">
             <motion.span
               className="inline-block"
-              initial={{ y: '100%' }}
+              initial={reduce ? false : { y: '100%' }}
               animate={play ? { y: '0%' } : undefined}
               transition={{ duration: DURATION, delay: delay + i * STAGGER, ease: EASE_OUT }}
             >

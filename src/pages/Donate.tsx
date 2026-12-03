@@ -13,10 +13,10 @@ const Donate = () => {
   return (
     <Layout>
       {/* Hero */}
-      <section className="py-20 md:py-32 hero-gradient text-white">
+      <section className="py-14 md:py-20 hero-gradient text-white">
         <div className="container mx-auto px-4 text-center">
           <PopIn trigger="mount" className="mb-6">
-            <Heart className="h-16 w-16 text-primary" />
+            <Heart className="h-16 w-16 text-primary-ink" />
           </PopIn>
           <RevealText
             as="h1"
@@ -43,7 +43,7 @@ const Donate = () => {
             <Card className="border-0 shadow-xl">
               <CardContent className="p-6 md:p-12">
                 <PopIn delay={0.5} className="mb-6">
-                  <Coffee className="h-12 w-12 text-primary" />
+                  <Coffee className="h-12 w-12 text-primary-ink" />
                 </PopIn>
                 <RevealText
                   as="p"

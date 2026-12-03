@@ -702,7 +702,7 @@ function TeamAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Reso
               }
               <div className="flex-1 min-w-0">
                 <p className="font-medium truncate">{m.name || <span className="text-muted-foreground italic">No name</span>}</p>
-                <p className="text-sm text-primary truncate">{m.role}</p>
+                <p className="text-sm text-primary-ink truncate">{m.role}</p>
                 {m.description && <p className="text-xs text-muted-foreground truncate">{m.description}</p>}
               </div>
               <div className="flex gap-1 shrink-0">
@@ -749,7 +749,7 @@ function TeamAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Reso
                     {form.image ? 'Change photo' : 'Upload photo'}
                   </button>
                   {form.image && <p className="text-xs">Drag the photo to adjust position</p>}
-                  {uploading && <p className="text-primary text-xs">Processing...</p>}
+                  {uploading && <p className="text-primary-ink text-xs">Processing...</p>}
                 </div>
                 <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleFile(e.target.files)} />
               </div>
@@ -830,7 +830,7 @@ function Dashboard({ onNavigate, data }: { onNavigate: (tab: string) => void; da
           { label: 'Upcoming events',  value: upcomingCount },
         ].map(({ label, value }) => (
           <div key={label} className="rounded-xl border bg-background p-4 text-center">
-            <p className="text-2xl font-bold text-primary">{value}</p>
+            <p className="text-2xl font-bold text-primary-ink">{value}</p>
             <p className="text-xs text-muted-foreground mt-1">{label}</p>
           </div>
         ))}
@@ -843,10 +843,10 @@ function Dashboard({ onNavigate, data }: { onNavigate: (tab: string) => void; da
           <button
             key={value}
             onClick={() => onNavigate(value)}
-            className="flex items-start gap-3 p-4 rounded-xl border bg-background hover:border-primary hover:bg-primary/5 transition-all text-left group"
+            className="flex items-start gap-3 p-4 rounded-xl border bg-background hover:border-primary hover:bg-primary/5 transition text-left group"
           >
             <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-              <Icon className="h-4 w-4 text-primary group-hover:text-primary-foreground" />
+              <Icon className="h-4 w-4 text-primary-ink group-hover:text-primary-foreground" />
             </div>
             <div>
               <p className="font-medium text-sm">{label}</p>
@@ -976,7 +976,7 @@ function HeroAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Reso
         {data.heroImages.map((img, idx) => (
           <Card
             key={idx}
-            className={`border shadow-sm cursor-pointer transition-all ${!img.enabled ? 'opacity-40' : ''} ${previewIdx === idx ? 'ring-2 ring-primary' : 'hover:border-primary/50'}`}
+            className={`border shadow-sm cursor-pointer transition ${!img.enabled ? 'opacity-40' : ''} ${previewIdx === idx ? 'ring-2 ring-primary' : 'hover:border-primary/50'}`}
             onClick={() => setPreviewIdx(previewIdx === idx ? null : idx)}
           >
             <CardContent className="p-3 flex items-center gap-3">
@@ -984,7 +984,7 @@ function HeroAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Reso
               <div className="flex-1 text-sm text-muted-foreground">
                 Image {idx + 1}
                 {!img.enabled && <span className="ml-2 text-xs text-muted-foreground">(hidden)</span>}
-                {previewIdx === idx && <span className="ml-2 text-primary text-xs font-medium">● editing</span>}
+                {previewIdx === idx && <span className="ml-2 text-primary-ink text-xs font-medium">● editing</span>}
               </div>
               <div className="flex gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
                 <Button
@@ -1093,14 +1093,14 @@ function SongsAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Res
         {songs.map((s) => (
           <Card key={s.id} className="border shadow-sm">
             <CardContent className="p-4 flex items-center gap-3">
-              <Music className="h-5 w-5 text-primary shrink-0" />
+              <Music className="h-5 w-5 text-primary-ink shrink-0" />
               <div className="flex-1 min-w-0">
                 <p className="font-medium truncate">{s.title}</p>
                 <div className="flex gap-2 mt-1">
-                  <span className={`text-xs px-2 py-0.5 rounded-full border ${s.lyricsPdfKey ? 'border-primary text-primary' : 'border-muted-foreground/30 text-muted-foreground'}`}>
+                  <span className={`text-xs px-2 py-0.5 rounded-full border ${s.lyricsPdfKey ? 'border-primary text-primary-ink' : 'border-muted-foreground/30 text-muted-foreground'}`}>
                     Lyrics {s.lyricsPdfKey ? '✓' : '—'}
                   </span>
-                  <span className={`text-xs px-2 py-0.5 rounded-full border ${s.chordsPdfKey ? 'border-primary text-primary' : 'border-muted-foreground/30 text-muted-foreground'}`}>
+                  <span className={`text-xs px-2 py-0.5 rounded-full border ${s.chordsPdfKey ? 'border-primary text-primary-ink' : 'border-muted-foreground/30 text-muted-foreground'}`}>
                     Chords {s.chordsPdfKey ? '✓' : '—'}
                   </span>
                 </div>
@@ -1133,7 +1133,7 @@ function SongsAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Res
             <div className="space-y-2">
               <Label>PDF Lyrics</Label>
               <div className="flex items-center gap-3">
-                <div className={`flex-1 text-sm px-3 py-2 rounded border ${lyricsPdfKey ? 'border-primary/50 text-primary bg-primary/5' : 'border-dashed text-muted-foreground'}`}>
+                <div className={`flex-1 text-sm px-3 py-2 rounded border ${lyricsPdfKey ? 'border-primary/50 text-primary-ink bg-primary/5' : 'border-dashed text-muted-foreground'}`}>
                   {lyricsPdfKey ? `${draftId}-lyrics.pdf ✓` : 'No file uploaded'}
                 </div>
                 <Button
@@ -1154,7 +1154,7 @@ function SongsAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Res
             <div className="space-y-2">
               <Label>PDF Lyrics + Chords</Label>
               <div className="flex items-center gap-3">
-                <div className={`flex-1 text-sm px-3 py-2 rounded border ${chordsPdfKey ? 'border-primary/50 text-primary bg-primary/5' : 'border-dashed text-muted-foreground'}`}>
+                <div className={`flex-1 text-sm px-3 py-2 rounded border ${chordsPdfKey ? 'border-primary/50 text-primary-ink bg-primary/5' : 'border-dashed text-muted-foreground'}`}>
                   {chordsPdfKey ? `${draftId}-chords.pdf ✓` : 'No file uploaded'}
                 </div>
                 <Button
@@ -1273,7 +1273,7 @@ function AnalyticsAdmin() {
           { label: 'Photos viewed',   value: byType['photo_view']   ?? 0 },
         ].map(({ label, value }) => (
           <div key={label} className="rounded-xl border bg-background p-4 text-center">
-            <p className="text-2xl font-bold text-primary">{value}</p>
+            <p className="text-2xl font-bold text-primary-ink">{value}</p>
             <p className="text-xs text-muted-foreground mt-1">{label}</p>
           </div>
         ))}
@@ -1287,7 +1287,7 @@ function AnalyticsAdmin() {
             <div key={name} className="flex items-center gap-3">
               <span className="text-sm w-44 truncate shrink-0 text-muted-foreground">{EVENT_LABELS[name] ?? name}</span>
               <div className="flex-1 bg-muted rounded-full h-2">
-                <div className="bg-primary rounded-full h-2 transition-all" style={{ width: `${(count / maxCount) * 100}%` }} />
+                <div className="bg-primary rounded-full h-2 transition" style={{ width: `${(count / maxCount) * 100}%` }} />
               </div>
               <span className="text-sm font-bold w-8 text-right shrink-0">{count}</span>
             </div>
@@ -1395,7 +1395,7 @@ const Admin = () => {
         <Card className="w-full max-w-sm shadow-xl">
           <CardHeader className="text-center">
             <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-2">
-              <Lock className="h-6 w-6 text-primary" />
+              <Lock className="h-6 w-6 text-primary-ink" />
             </div>
             <CardTitle>Admin Elpis Worship</CardTitle>
           </CardHeader>
@@ -1495,7 +1495,7 @@ const Admin = () => {
               onClick={() => setActiveTab(value)}
               className={`flex flex-col items-center gap-1 px-4 py-3 text-xs font-medium transition-colors shrink-0 ${
                 activeTab === value
-                  ? 'text-primary border-t-2 border-primary -mt-px'
+                  ? 'text-primary-ink border-t-2 border-primary -mt-px'
                   : 'text-muted-foreground'
               }`}
             >

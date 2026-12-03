@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { EASE_OUT } from '@/lib/motion';
 
@@ -16,17 +16,18 @@ interface ClipRevealProps {
 const ClipReveal = ({ children, className, innerClassName, delay = 0 }: ClipRevealProps) => {
   const transition = { duration: 0.9, delay, ease: EASE_OUT };
   const viewport = { once: true, margin: '0px 0px -10% 0px' };
+  const reduce = useReducedMotion();
   return (
     <motion.div
       className={className}
-      initial={{ clipPath: 'inset(8% 8% 8% 8% round 16px)', opacity: 0 }}
+      initial={reduce ? false : { clipPath: 'inset(8% 8% 8% 8% round 16px)', opacity: 0 }}
       whileInView={{ clipPath: 'inset(-10% -10% -10% -10% round 0px)', opacity: 1 }}
       viewport={viewport}
       transition={transition}
     >
       <motion.div
         className={cn('h-full', innerClassName)}
-        initial={{ scale: 1.06 }}
+        initial={reduce ? false : { scale: 1.06 }}
         whileInView={{ scale: 1 }}
         viewport={viewport}
         transition={transition}
