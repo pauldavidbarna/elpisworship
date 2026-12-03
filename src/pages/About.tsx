@@ -18,7 +18,7 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 const About = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   usePageMeta('About', 'Learn about Elpis Worship — who we are, our mission and the team behind the music.');
   const { team } = useResourcesData();
   const shuffledTeam = useMemo(() => shuffle(team), [team]);
@@ -59,7 +59,7 @@ const About = () => {
         </div>
       </section>
 
-      {/* Our Name: story on the left, the word itself in a dark rounded panel on the right */}
+      {/* Our Name: story on the left, the word as a dictionary entry on the right */}
       <section className="py-20 md:py-28 border-t border-border">
         <div className="container mx-auto px-4 grid gap-10 md:grid-cols-2 md:items-center md:gap-16">
           <div>
@@ -72,10 +72,28 @@ const About = () => {
               className="text-lg md:text-xl text-muted-foreground leading-relaxed"
             />
           </div>
+          {/* The word as a dictionary entry: headword, pronunciation, part of speech, senses, a citation */}
           <ClipReveal>
-            <div className="flex aspect-[4/3] items-center justify-center rounded-[28px] bg-secondary">
-              <span lang="el" className="font-display text-[88px] sm:text-[120px] lg:text-[150px] font-black leading-none tracking-tight text-primary">ελπίς</span>
-            </div>
+            <article lang="el" className="rounded-[28px] border border-border bg-card p-8 md:p-10" aria-label="ελπίς">
+              <p className="font-display text-[64px] md:text-[88px] font-bold leading-none tracking-tight text-primary-ink">ελπίς</p>
+              <p className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-muted-foreground">
+                <span className="font-mono text-base">/elˈpis/</span>
+                <span lang={i18n.language === 'gr' ? 'el' : 'en'} className="italic">{t('about.dict_pos')}</span>
+                <span>ελπίδος</span>
+              </p>
+              <ol lang={i18n.language === 'gr' ? 'el' : 'en'} className="mt-6 space-y-3 border-t border-border pt-6">
+                {[t('about.dict_def_1'), t('about.dict_def_2')].map((def, i) => (
+                  <li key={i} className="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-2 text-lg">
+                    <span className="font-semibold text-primary-ink">{i + 1}.</span>
+                    <span>{def}</span>
+                  </li>
+                ))}
+              </ol>
+              <figure className="mt-6 border-t border-border pt-6">
+                <blockquote className="text-lg italic">«νυνί δε μένει πίστις, ελπίς, αγάπη»</blockquote>
+                <figcaption lang={i18n.language === 'gr' ? 'el' : 'en'} className="mt-2 text-sm text-muted-foreground">{t('about.dict_ref')}</figcaption>
+              </figure>
+            </article>
           </ClipReveal>
         </div>
       </section>
