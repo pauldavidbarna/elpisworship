@@ -1,21 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Image, Calendar, ArrowRight, Megaphone, X, ChevronLeft, ChevronRight, MapPin, Clock, Ticket } from 'lucide-react';
+import { Image, Calendar, ArrowRight, Megaphone, X, ChevronLeft, ChevronRight } from 'lucide-react';
 
-function EventTimes({ times }: { times?: string[] }) {
-  if (!times || times.length === 0) return null;
-  return (
-    <span className="flex items-center gap-1 text-sm text-muted-foreground">
-      <Clock className="h-3.5 w-3.5 shrink-0" />
-      {times.join(' & ')}
-    </span>
-  );
-}
 import { Layout } from '@/components/layout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+import { EventList } from '@/components/EventRow';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { isUpcomingEvent, isPastEvent, type Announcement } from '@/lib/resourcesData';
 import { useResourcesData } from '@/hooks/useResourcesData';
@@ -105,16 +95,16 @@ const Resources = () => {
           <Tabs value={activeTab} onValueChange={(tab) => { setActiveTab(tab); trackEvent('tab_view', { tab_name: tab, page: 'resources' }); }}>
             <TabsList className="grid grid-cols-3 w-full mb-8">
               <TabsTrigger value="photos" className="flex items-center gap-2">
-                <Image className="h-4 w-4" />
-                <span className="hidden sm:inline">{t('resources.photos')}</span>
+                <Image className="hidden sm:block h-4 w-4" aria-hidden="true" />
+                <span>{t('resources.photos')}</span>
               </TabsTrigger>
               <TabsTrigger value="events" className="flex items-center gap-2">
-                <Calendar className="h-4 w-4" />
-                <span className="hidden sm:inline">{t('resources.events')}</span>
+                <Calendar className="hidden sm:block h-4 w-4" aria-hidden="true" />
+                <span>{t('resources.events')}</span>
               </TabsTrigger>
               <TabsTrigger value="announcements" className="flex items-center gap-2">
-                <Megaphone className="h-4 w-4" />
-                <span className="hidden sm:inline">{t('resources.announcements')}</span>
+                <Megaphone className="hidden sm:block h-4 w-4" aria-hidden="true" />
+                <span>{t('resources.announcements')}</span>
               </TabsTrigger>
             </TabsList>
 
@@ -153,98 +143,51 @@ const Resources = () => {
               </div>
             </TabsContent>
 
-            {/* Events Tab */}
+            {/* Events Tab: date-tile rows on hairlines, one list per period */}
             <TabsContent value="events">
-              <div className="space-y-8">
-                <div>
-                  <h3 className="font-display text-xl font-bold mb-4 flex items-center gap-2">
-                    <Badge className="bg-primary">{t('resources.upcoming')}</Badge>
-                  </h3>
-                  <div className="grid gap-4">
-                    {events.upcoming.map((event) => (
-                      <Card key={event.id}>
-                        <CardContent className="p-4 flex justify-between items-start gap-4">
-                          <div className="space-y-1 flex-1">
-                            <h4 className="font-semibold">{event.title}</h4>
-                            <div className="flex flex-wrap gap-x-4 gap-y-1">
-                              {event.locationUrl ? (
-                                <a href={event.locationUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-sm text-primary-ink hover:underline">
-                                  <MapPin className="h-3.5 w-3.5" />{event.location}
-                                </a>
-                              ) : (
-                                <span className="flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="h-3.5 w-3.5" />{event.location}</span>
-                              )}
-                              <EventTimes times={event.times} />
-                            </div>
-                          </div>
-                          <div className="flex flex-col items-end gap-2 shrink-0">
-                            <Badge variant="outline">{formatDate(event.date)}</Badge>
-                            {event.ticketUrl && (
-                              <a href={event.ticketUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs font-medium bg-primary text-primary-foreground px-3 py-1.5 rounded-md hover:bg-primary/90 transition-colors">
-                                <Ticket className="h-3.5 w-3.5" /> Get Tickets
-                              </a>
-                            )}
-                          </div>
-                        </CardContent>
-                      </Card>
-                    ))}
-                  </div>
-                </div>
-                <div>
-                  <h3 className="font-display text-xl font-bold mb-4 flex items-center gap-2">
-                    <Badge variant="secondary">{t('resources.past')}</Badge>
-                  </h3>
-                  <div className="grid gap-4">
-                    {events.past.map((event) => (
-                      <Card key={event.id} className="bg-transparent">
-                        <CardContent className="p-4 flex justify-between items-start gap-4">
-                          <div className="space-y-1">
-                            <h4 className="font-semibold">{event.title}</h4>
-                            <div className="flex flex-wrap gap-x-4 gap-y-1">
-                              {event.locationUrl ? (
-                                <a href={event.locationUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-sm text-primary-ink hover:underline">
-                                  <MapPin className="h-3.5 w-3.5" />{event.location}
-                                </a>
-                              ) : (
-                                <span className="flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="h-3.5 w-3.5" />{event.location}</span>
-                              )}
-                              <EventTimes times={event.times} />
-                            </div>
-                          </div>
-                          <Badge variant="outline" className="shrink-0">{formatDate(event.date)}</Badge>
-                        </CardContent>
-                      </Card>
-                    ))}
-                  </div>
-                </div>
+              <div className="space-y-14">
+                {events.upcoming.length > 0 && (
+                  <section aria-labelledby="events-upcoming">
+                    <h2 id="events-upcoming" className="font-display text-2xl font-semibold mb-2">{t('resources.upcoming')}</h2>
+                    <EventList events={events.upcoming} />
+                  </section>
+                )}
+                {events.past.length > 0 && (
+                  <section aria-labelledby="events-past">
+                    <h2 id="events-past" className="font-display text-2xl font-semibold mb-2">{t('resources.past')}</h2>
+                    <EventList events={events.past} past />
+                  </section>
+                )}
               </div>
             </TabsContent>
 
             {/* Announcements Tab */}
             <TabsContent value="announcements">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 items-start gap-x-6 gap-y-10">
                 {announcements.map((announcement, index) => (
-                  <ClipReveal key={announcement.id} delay={(index % 2) * 0.08} innerClassName="flex">
-                    <Card
-                      className="overflow-hidden flex flex-col w-full cursor-pointer transition-colors hover:border-foreground/25"
+                  <ClipReveal key={announcement.id} delay={(index % 2) * 0.08}>
+                    {/* Posters carry their own text, so the title sits under the image instead of on it */}
+                    <button
+                      type="button"
                       onClick={() => openAnnouncement(announcement)}
+                      className="group block w-full text-left rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
                     >
-                      {announcement.image && (
-                        <div className="aspect-video overflow-hidden">
-                          <LazyImage src={announcement.image} alt={announcement.title} loading="lazy" wrapperClassName="w-full h-full" className="w-full h-full object-cover" />
-                        </div>
-                      )}
-                      <CardContent className="p-5 flex flex-col flex-1">
-                        <div className="flex justify-between items-start mb-2 gap-2">
-                          <h3 className="font-display font-semibold text-base">{announcement.title}</h3>
-                          <Badge variant="outline" className="shrink-0 text-xs">{formatDate(announcement.date)}</Badge>
-                        </div>
-                        <p className="text-muted-foreground text-sm flex-1 line-clamp-2">{announcement.content}</p>
-                        <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary-ink">
-                          {t('resources.read_more')}
+                      <span className="relative block aspect-[16/10] overflow-hidden rounded-2xl bg-muted">
+                        {announcement.image
+                          ? <LazyImage src={announcement.image} alt="" loading="lazy" wrapperClassName="absolute inset-0" className="w-full h-full object-cover" />
+                          : <span className="absolute inset-0 flex items-center justify-center bg-secondary"><Megaphone className="h-12 w-12 text-white/30" aria-hidden="true" /></span>
+                        }
+                        <span className="absolute inset-0 bg-black/0 transition-colors duration-200 group-hover:bg-black/10" aria-hidden="true" />
+                      </span>
+                      <span className="flex items-start justify-between gap-4 pt-4 px-1">
+                        <span className="min-w-0">
+                          <span className="block text-sm text-muted-foreground">{formatDate(announcement.date)}</span>
+                          <span className="mt-1 block font-display text-lg font-semibold leading-snug break-words">{announcement.title}</span>
+                          {announcement.content && <span className="mt-1 text-muted-foreground line-clamp-2">{announcement.content}</span>}
                         </span>
-                      </CardContent>
-                    </Card>
+                        <ArrowRight className="mt-6 h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-1 group-hover:text-foreground" aria-hidden="true" />
+                      </span>
+                    </button>
                   </ClipReveal>
                 ))}
               </div>
@@ -259,7 +202,7 @@ const Resources = () => {
           {selectedAnnouncement && (
             <>
               <DialogHeader className="text-left">
-                <Badge variant="outline" className="w-fit mb-1">{formatDate(selectedAnnouncement.date)}</Badge>
+                <p className="text-sm text-muted-foreground">{formatDate(selectedAnnouncement.date)}</p>
                 <DialogTitle className="text-2xl font-display">{selectedAnnouncement.title}</DialogTitle>
               </DialogHeader>
 

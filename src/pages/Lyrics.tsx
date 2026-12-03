@@ -2,9 +2,8 @@ import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion'; // AnimatePresence used for PdfViewer
 import { PopIn, RevealText } from '@/components/motion';
-import { Music, Download, Search, X, Play, Loader2 } from 'lucide-react';
+import { Music, Download, Search, X, Play, Loader2, ChevronRight } from 'lucide-react';
 import { Layout } from '@/components/layout';
-import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { usePageMeta } from '@/hooks/usePageMeta';
@@ -327,29 +326,24 @@ const Lyrics = () => {
           ) : filtered.length === 0 ? (
             <p className="text-center text-muted-foreground py-16">{t('lyrics.no_songs')}</p>
           ) : (
-            <div className="space-y-3">
+            // One list with hairline rows instead of a box per song
+            <ul className="divide-y divide-border rounded-2xl border border-border bg-card overflow-hidden">
               {filtered.map((song) => (
-                <div key={song.id}>
-                  <Card
-                    className="overflow-hidden cursor-pointer select-none transition-colors hover:border-foreground/25"
-                    tabIndex={0}
-                    role="button"
-                    aria-label={songTitle(song)}
+                <li key={song.id}>
+                  <button
+                    type="button"
                     onClick={() => setViewing(song)}
-                    onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && setViewing(song)}
+                    className="group flex w-full items-center gap-4 px-5 py-4 text-left transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:bg-muted/60"
                   >
-                    <CardContent className="p-0">
-                      <div className="flex items-center gap-3 px-5 py-4 hover:bg-muted/40 transition-colors">
-                        <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                          <Music className="h-4 w-4 text-primary-ink" />
-                        </div>
-                        <span className="font-medium flex-1">{songTitle(song)}</span>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </div>
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10" aria-hidden="true">
+                      <Music className="h-4 w-4 text-primary-ink" />
+                    </span>
+                    <span className="flex-1 font-medium">{songTitle(song)}</span>
+                    <ChevronRight className="h-4 w-4 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
+                  </button>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
         </div>
       </section>

@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, Calendar, MapPin, Clock, Instagram, Ticket } from 'lucide-react';
+import { ArrowRight, Instagram } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { Layout } from '@/components/layout';
+import { EventList } from '@/components/EventRow';
 import heroImage from '@/assets/hero-worship.jpg';
 
 import { isUpcomingEvent } from '@/lib/resourcesData';
@@ -43,13 +43,6 @@ const Index = () => {
     const timer = setInterval(() => setCurrent((c) => (c + 1) % slides.length), 5000);
     return () => clearInterval(timer);
   }, [slides.length]);
-
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString(
-      i18n.language === 'gr' ? 'el-GR' : 'en-US',
-      { day: 'numeric', month: 'long', year: 'numeric' }
-    );
-  };
 
   return (
     <Layout>
@@ -136,7 +129,7 @@ const Index = () => {
       </section>
 
       {/* Upcoming Events */}
-      {upcomingEvents.length > 0 && <section className="py-20 bg-muted/50">
+      {upcomingEvents.length > 0 && <section className="py-20">
         <div className="container mx-auto px-4">
           <div>
             <RevealText
@@ -145,37 +138,8 @@ const Index = () => {
               className="font-display text-[32px] md:text-[44px] font-semibold text-center mb-12"
             />
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {upcomingEvents.map((event, index) => (
-                <ClipReveal key={event.id} delay={(index % 3) * 0.1}>
-                  <Card className="h-full transition-colors hover:border-foreground/25">
-                    <CardContent className="p-6">
-                      <div className="flex items-center gap-2 text-primary-ink text-sm font-medium mb-3">
-                        <Calendar className="h-4 w-4" />
-                        {formatDate(event.date)}
-                      </div>
-                      <h3 className="font-display font-semibold text-lg mb-2">
-                        {event.title}
-                      </h3>
-                      <div className="flex flex-wrap gap-x-3 gap-y-1 mt-1">
-                        {event.locationUrl ? (
-                          <a href={event.locationUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-sm text-primary-ink hover:underline">
-                            <MapPin className="h-3.5 w-3.5" />{event.location}
-                          </a>
-                        ) : (
-                          <span className="flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="h-3.5 w-3.5" />{event.location}</span>
-                        )}
-                        {event.times && event.times.length > 0 && <span className="flex items-center gap-1 text-sm text-muted-foreground"><Clock className="h-3.5 w-3.5" />{event.times.join(' & ')}</span>}
-                      </div>
-                      {event.ticketUrl && (
-                        <a href={event.ticketUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium bg-primary text-primary-foreground px-4 py-2 rounded-md hover:bg-primary/90 transition-colors">
-                          <Ticket className="h-4 w-4" /> {t('home.free_ticket_cta')}
-                        </a>
-                      )}
-                    </CardContent>
-                  </Card>
-                </ClipReveal>
-              ))}
+            <div className="max-w-3xl mx-auto">
+              <EventList events={upcomingEvents} />
             </div>
 
             <div className="text-center mt-10">

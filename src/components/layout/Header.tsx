@@ -46,7 +46,7 @@ const Header = () => {
                 key={item.path}
                 to={item.path}
                 className={cn(
-                  'px-4 py-2 text-[15px] font-medium whitespace-nowrap transition-colors rounded-md',
+                  'px-4 py-2 text-[15px] font-medium whitespace-nowrap transition-colors rounded-full',
                   isActive(item.path)
                     ? 'text-primary-ink bg-primary/10'
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted'
@@ -96,7 +96,7 @@ const Header = () => {
                   to={item.path}
                   onClick={() => setIsMenuOpen(false)}
                   className={cn(
-                    'px-4 py-3 text-base font-medium transition-colors rounded-md',
+                    'px-4 py-3 text-base font-medium transition-colors rounded-xl',
                     isActive(item.path)
                       ? 'text-primary-ink bg-primary/10'
                       : 'text-muted-foreground hover:text-foreground hover:bg-muted'
