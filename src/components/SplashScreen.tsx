@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import logo from '@/assets/logo.svg';
+import logo from '@/assets/logo-384.png';
 
 // ready=false keeps the splash up past the minimum duration so the app's real
 // data (from Supabase) is in place before the page underneath is revealed —
@@ -33,7 +33,9 @@ const SplashScreen = ({ onDone, ready }: { onDone: () => void; ready: boolean })
             initial={{ opacity: 0, scale: 0.75 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.6, ease: 'easeOut' }}
-            className="h-32 md:h-44 w-auto"
+            width={176}
+            height={176}
+            className="h-32 w-32 md:h-44 md:w-44"
           />
         </motion.div>
       )}

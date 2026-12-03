@@ -7,7 +7,8 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import LanguageSwitch from './LanguageSwitch';
 import ThemeToggle from './ThemeToggle';
-import logo from '@/assets/logo.svg';
+import logo96 from '@/assets/logo-96.png';
+import logo144 from '@/assets/logo-144.png';
 
 const Header = () => {
   const { t } = useTranslation();
@@ -35,7 +36,7 @@ const Header = () => {
         <div className="flex items-center justify-between h-16 md:h-20">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2">
-            <img src={logo} alt="Elpis Worship" className="h-10 md:h-12 w-auto" />
+            <img src={logo96} srcSet={`${logo96} 2x, ${logo144} 3x`} width={48} height={48} alt="Elpis Worship" className="h-10 w-10 md:h-12 md:w-12" />
           </Link>
 
           {/* Desktop Navigation */}

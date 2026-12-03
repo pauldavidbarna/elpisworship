@@ -22,6 +22,9 @@ export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
       root.classList.remove('dark');
     }
     localStorage.setItem('theme', theme);
+    // The site's own toggle can differ from the OS setting, so pin the status bar color to it.
+    const color = theme === 'dark' ? '#0d0d0d' : '#f8f9fa';
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', color));
   }, [theme]);
 
   const toggleTheme = () => setTheme((t) => (t === 'light' ? 'dark' : 'light'));

@@ -229,7 +229,7 @@ function PhotosAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Re
                         type="button"
                         onClick={() => removeImage(idx)}
                         aria-label={`Remove photo ${idx + 1}`}
-                        className="absolute top-1 right-1 bg-black/70 text-white rounded-full p-1 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
+                        className="absolute top-1 right-1 bg-black/70 text-white rounded-full p-1"
                       >
                         <X className="h-3 w-3" />
                       </button>

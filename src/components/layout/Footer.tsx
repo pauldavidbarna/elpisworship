@@ -2,7 +2,8 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Instagram, Youtube, Music, Facebook } from 'lucide-react';
 import TikTokIcon from '@/components/TikTokIcon';
-import logo from '@/assets/logo.svg';
+import logo144 from '@/assets/logo-144.png';
+import logo384 from '@/assets/logo-384.png';
 
 const Footer = () => {
   const { t } = useTranslation();
@@ -31,7 +32,7 @@ const Footer = () => {
           {/* Logo & Tagline */}
           <div className="space-y-4">
             <Link to="/" className="inline-block">
-              <img src={logo} alt="Elpis Worship" className="h-16 w-auto" />
+              <img src={logo144} srcSet={`${logo144} 2x, ${logo384} 3x`} width={64} height={64} loading="lazy" alt="Elpis Worship" className="h-16 w-16" />
             </Link>
             <p className="text-sm text-secondary-foreground/70">
               {t('footer.tagline')}

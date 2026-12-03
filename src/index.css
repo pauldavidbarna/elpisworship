@@ -125,6 +125,27 @@
     overflow-x: clip;
   }
 
+  /* Mobile platform baseline (feels installed, not embedded) */
+  html {
+    -webkit-tap-highlight-color: transparent; /* no gray flash on tap; :active gives feedback instead */
+    -webkit-text-size-adjust: 100%;           /* no font inflation in landscape */
+  }
+
+  button, a, [role="button"], summary, label {
+    touch-action: manipulation; /* no 300ms double-tap-zoom wait */
+  }
+
+  button, [role="button"], [role="tab"] {
+    user-select: none;          /* long-press doesn't select a control's label */
+    -webkit-user-select: none;
+  }
+
+  /* iOS zooms into any field under 16px and doesn't zoom back out */
+  /* !important: Tailwind's text-sm on a field would otherwise win and bring the zoom back */
+  @media (pointer: coarse) {
+    input, textarea, select { font-size: 16px !important; }
+  }
+
   body {
     @apply bg-background text-foreground font-sans antialiased;
     font-family: 'Noto Sans', sans-serif;

@@ -77,8 +77,19 @@ const ElpisPlay = () => {
       <section className="py-16">
         <div className="container mx-auto px-4 max-w-7xl">
           {loading ? (
-            <div className="flex justify-center py-20">
-              <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+            // Same grid and card size as the loaded videos, so nothing moves when they arrive.
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" aria-busy="true" aria-label={t('play.title')}>
+              {Array.from({ length: 6 }, (_, i) => (
+                <Card key={i} className="overflow-hidden border-0 shadow-md">
+                  <div className="aspect-video bg-muted animate-pulse motion-reduce:animate-none" />
+                  <CardContent className="p-4">
+                    <div className="min-h-10 space-y-2">
+                      <div className="h-3.5 rounded bg-muted animate-pulse motion-reduce:animate-none" />
+                      <div className="h-3.5 w-2/3 rounded bg-muted animate-pulse motion-reduce:animate-none" />
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
             </div>
           ) : error ? (
             <div className="flex flex-col items-center justify-center py-24 gap-6 text-center">
@@ -120,7 +131,7 @@ const ElpisPlay = () => {
                       </div>
                     </div>
                     <CardContent className="p-4">
-                      <p className="font-medium text-sm line-clamp-2">{video.title}</p>
+                      <p className="font-medium text-sm line-clamp-2 min-h-10">{video.title}</p>
                     </CardContent>
                   </Card>
                 </ClipReveal>
