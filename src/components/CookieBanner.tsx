@@ -47,9 +47,9 @@ const CookieBanner = () => {
     <AnimatePresence>
       {visible && !dialogOpen && (
         <motion.div
-          initial={{ y: 100, opacity: 0 }}
+          initial={{ y: '100%', opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          exit={{ y: 100, opacity: 0 }}
+          exit={{ y: '100%', opacity: 0 }}
           transition={{ duration: 0.3 }}
           className="fixed bottom-0 left-0 right-0 z-[90] bg-background border-t border-border shadow-2xl"
         >

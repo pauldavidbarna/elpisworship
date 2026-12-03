@@ -85,11 +85,11 @@ const Index = () => {
               split={false}
               trigger="mount"
               text={t('hero.subtitle')}
-              delay={0.5}
+              delay={0.3}
               className="text-lg md:text-xl text-white/80 mb-8 max-w-2xl mx-auto"
             />
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-              <PopIn trigger="mount" delay={0.9}>
+              <PopIn trigger="mount" delay={0.4}>
                 <Button asChild size="lg" className="btn-fill text-lg px-8 py-6 glow-effect">
                   <Link to="/about">
                     {t('hero.cta_primary')}
@@ -97,7 +97,7 @@ const Index = () => {
                   </Link>
                 </Button>
               </PopIn>
-              <PopIn trigger="mount" delay={1.05}>
+              <PopIn trigger="mount" delay={0.5}>
                 <Button asChild variant="outline" size="lg" className="btn-fill [--btn-fill:white] text-lg px-8 py-6 bg-transparent border-white text-white hover:bg-transparent hover:text-black transition-colors duration-300">
                   <Link to="/donate">{t('hero.cta_secondary')}</Link>
                 </Button>
