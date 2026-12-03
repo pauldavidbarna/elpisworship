@@ -79,7 +79,7 @@ const Ticket = () => {
     <Layout>
       <section className="py-10 md:py-16 bg-muted/40">
         <div className="container mx-auto px-4 max-w-md">
-          <Card className="border-0 shadow-xl overflow-hidden">
+          <Card className="overflow-hidden">
             {ticketEvent.posterPath && (
               <div className="h-32 bg-secondary overflow-hidden">
                 <img src={ticketEvent.artworkPath || ticketEvent.posterPath} alt="" className="w-full h-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none'; }} />

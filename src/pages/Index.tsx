@@ -90,7 +90,7 @@ const Index = () => {
             />
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
               <PopIn trigger="mount" delay={0.4}>
-                <Button asChild size="lg" className="btn-fill text-lg px-8 py-6 glow-effect">
+                <Button asChild size="lg" className="btn-fill text-lg px-8 py-6">
                   <Link to="/about">
                     {t('hero.cta_primary')}
                     <ArrowRight className="ml-2 h-5 w-5" />
@@ -148,7 +148,7 @@ const Index = () => {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {upcomingEvents.map((event, index) => (
                 <ClipReveal key={event.id} delay={(index % 3) * 0.1}>
-                  <Card className="h-full hover:shadow-lg transition-shadow border-0 bg-card">
+                  <Card className="h-full transition-colors hover:border-foreground/25">
                     <CardContent className="p-6">
                       <div className="flex items-center gap-2 text-primary-ink text-sm font-medium mb-3">
                         <Calendar className="h-4 w-4" />

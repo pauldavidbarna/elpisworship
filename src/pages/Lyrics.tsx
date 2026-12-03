@@ -331,7 +331,7 @@ const Lyrics = () => {
               {filtered.map((song) => (
                 <div key={song.id}>
                   <Card
-                    className="border-0 shadow-md overflow-hidden cursor-pointer select-none hover:shadow-lg transition-shadow"
+                    className="overflow-hidden cursor-pointer select-none transition-colors hover:border-foreground/25"
                     tabIndex={0}
                     role="button"
                     aria-label={songTitle(song)}

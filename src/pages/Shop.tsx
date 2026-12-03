@@ -82,7 +82,7 @@ const Shop = () => {
           <div>
             {products.map((product, index) => (
               <ClipReveal key={product.id}>
-                <Card className="overflow-hidden border-0 shadow-xl">
+                <Card className="overflow-hidden">
                   <div className="grid grid-cols-1 md:grid-cols-2">
                     {/* Product Image */}
                     <div className="aspect-square md:aspect-auto overflow-hidden">

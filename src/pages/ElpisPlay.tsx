@@ -80,7 +80,7 @@ const ElpisPlay = () => {
             // Same grid and card size as the loaded videos, so nothing moves when they arrive.
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" aria-busy="true" aria-label={t('play.title')}>
               {Array.from({ length: 6 }, (_, i) => (
-                <Card key={i} className="overflow-hidden border-0 shadow-md">
+                <Card key={i} className="overflow-hidden">
                   <div className="aspect-video bg-muted animate-pulse motion-reduce:animate-none" />
                   <CardContent className="p-4">
                     <div className="min-h-10 space-y-2">
@@ -114,7 +114,7 @@ const ElpisPlay = () => {
               {videos.map((video, index) => (
                 <ClipReveal key={video.videoId} delay={(index % 3) * 0.08}>
                   <Card
-                    className="overflow-hidden border-0 shadow-md hover:shadow-xl transition duration-300 cursor-pointer group"
+                    className="overflow-hidden cursor-pointer group transition-colors hover:border-foreground/25"
                     onClick={() => { setActiveVideo(video); trackEvent('video_play', { video_title: video.title, video_id: video.videoId }); }}
                   >
                     <div className="relative aspect-video bg-muted">

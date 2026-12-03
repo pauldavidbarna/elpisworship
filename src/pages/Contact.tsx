@@ -89,7 +89,7 @@ const Contact = () => {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
             {/* Form */}
             <ClipReveal>
-              <Card className="border-0 shadow-xl">
+              <Card>
                 <CardContent className="p-5 sm:p-8">
                   <form onSubmit={handleSubmit} className="space-y-6">
                     <div className="space-y-2">
@@ -171,7 +171,7 @@ const Contact = () => {
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`flex items-center gap-4 p-4 rounded-lg bg-muted/50 hover:bg-muted transition-colors group ${social.color}`}
+                    className={`flex items-center gap-4 p-4 rounded-2xl border border-border bg-card hover:border-foreground/25 transition-colors group ${social.color}`}
                   >
                     <div className="w-12 h-12 rounded-full bg-background flex items-center justify-center group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
                       <social.icon className="h-6 w-6" />
@@ -181,7 +181,7 @@ const Contact = () => {
                 ))}
               </div>
 
-              <div className="mt-12 p-6 bg-muted/50 rounded-lg">
+              <div className="mt-12 p-6 rounded-2xl bg-muted/60">
                 <p className="text-muted-foreground text-sm">
                   {t('contact.booking_info')}
                 </p>

@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Target, Heart, Lightbulb, Instagram } from 'lucide-react';
 import { Layout } from '@/components/layout';
-import { Card, CardContent } from '@/components/ui/card';
 import LazyImage from '@/components/ui/lazy-image';
 import { useResourcesData } from '@/hooks/useResourcesData';
 import { usePageMeta } from '@/hooks/usePageMeta';
@@ -147,34 +146,34 @@ const About = () => {
               text={t('about.meet_the_team')}
               className="font-display text-[32px] md:text-[44px] font-semibold mb-12 text-center"
             />
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-4 gap-y-8">
               {shuffledTeam.map((member, index) => (
                 <ClipReveal key={member.id} delay={(index % 4) * 0.08} className="group">
-                  <Card className="overflow-hidden border-0 shadow-md hover:shadow-xl transition duration-300">
-                    <div className="aspect-square overflow-hidden bg-muted">
+                  {/* Photo-first: the portrait is the card, the name sits under it without a box */}
+                  <figure>
+                    <div className="aspect-[4/5] overflow-hidden rounded-2xl bg-muted">
                       {member.image
-                        ? <LazyImage src={member.image} alt={member.role} loading="lazy" wrapperClassName="w-full h-full" className="w-full h-full object-cover" style={{ objectPosition: `${member.imagePosX ?? 50}% ${member.imagePosY ?? 50}%` }} />
-                        : <div className="w-full h-full flex items-center justify-center text-muted-foreground/30 text-4xl font-bold">{member.role[0]}</div>
+                        ? <LazyImage src={member.image} alt={member.name || member.role} loading="lazy" wrapperClassName="w-full h-full" className="w-full h-full object-cover" style={{ objectPosition: `${member.imagePosX ?? 50}% ${member.imagePosY ?? 50}%` }} />
+                        : <div className="w-full h-full flex items-center justify-center text-muted-foreground/40 text-4xl font-bold" aria-hidden="true">{(member.name || member.role)[0]}</div>
                       }
                     </div>
-                    <CardContent className="p-4 text-center">
-                      {member.name && <p className="font-semibold text-sm">{member.name}</p>}
-                      <p className="text-sm font-medium text-primary-ink">{member.role}</p>
-                      {member.description && <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{member.description}</p>}
+                    <figcaption className="pt-3 px-1">
+                      {member.name && <p className="font-semibold leading-snug">{member.name}</p>}
+                      <p className="text-sm text-muted-foreground">{member.role}</p>
+                      {member.description && <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{member.description}</p>}
                       {member.instagram && (
                         <a
                           href={member.instagram.startsWith('http') ? member.instagram : `https://instagram.com/${member.instagram}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 mt-2 text-xs text-muted-foreground hover:text-primary-ink transition-colors"
-                          onClick={(e) => e.stopPropagation()}
+                          className="inline-flex items-center gap-1 mt-1 text-sm text-muted-foreground hover:text-primary-ink transition-colors"
                         >
-                          <Instagram className="h-3 w-3" />
+                          <Instagram className="h-3.5 w-3.5" aria-hidden="true" />
                           @{member.instagram.replace(/.*instagram\.com\//, '').replace(/\/$/, '')}
                         </a>
                       )}
-                    </CardContent>
-                  </Card>
+                    </figcaption>
+                  </figure>
                 </ClipReveal>
               ))}
             </div>

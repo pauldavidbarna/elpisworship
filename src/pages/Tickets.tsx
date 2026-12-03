@@ -220,7 +220,7 @@ const Tickets = () => {
       {/* Form */}
       <section className="py-16 md:py-20">
         <div className="container mx-auto px-4 max-w-2xl">
-          <Card className="border-0 shadow-xl">
+          <Card>
             <CardContent className="p-6 md:p-8">
               {stats?.enabled && stats.capacity != null && stats.remaining != null && (
                 <div className="mb-8">

@@ -162,21 +162,10 @@
 }
 
 @layer utilities {
-  .text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-primary/70;
-  }
-
   .hero-gradient {
     background: linear-gradient(135deg, hsl(var(--elpis-dark)) 0%, hsl(0 0% 15%) 100%);
   }
 
-  .glow-effect {
-    box-shadow: 0 0 30px hsl(var(--primary) / 0.3);
-  }
-
-  .dramatic-shadow {
-    box-shadow: 0 25px 50px -12px hsl(0 0% 0% / 0.5);
-  }
 }
 
 /* two26.studio-style interactions (see src/components/motion) */

@@ -40,7 +40,7 @@ const Donate = () => {
       <section className="py-20">
         <div className="container mx-auto px-4">
           <ClipReveal className="max-w-3xl mx-auto text-center">
-            <Card className="border-0 shadow-xl">
+            <Card>
               <CardContent className="p-6 md:p-12">
                 <PopIn delay={0.5} className="mb-6">
                   <Coffee className="h-12 w-12 text-primary-ink" />
@@ -55,7 +55,7 @@ const Donate = () => {
                 <Button
                   asChild
                   size="lg"
-                  className="btn-fill text-lg px-8 py-6 glow-effect w-full sm:w-auto"
+                  className="btn-fill text-lg px-8 py-6 w-full sm:w-auto"
                 >
                   <a
                     href="https://buymeacoffee.com/elpisworship"
@@ -98,7 +98,7 @@ const Donate = () => {
                 },
               ].map((item, index) => (
                 <ClipReveal key={item.title} delay={index * 0.1}>
-                  <Card className="h-full border-0 shadow-md">
+                  <Card className="h-full">
                     <CardContent className="p-6 text-center">
                       <h3 className="font-display font-semibold text-lg mb-2">
                         {item.title}

@@ -123,7 +123,7 @@ const Resources = () => {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {photos.map((gallery, index) => (
                   <ClipReveal key={gallery.id} delay={(index % 3) * 0.08}>
-                    <Card className="h-full overflow-hidden border-0 shadow-lg hover:shadow-xl transition-shadow">
+                    <Card className="h-full overflow-hidden transition-colors hover:border-foreground/25">
                       {/* Cover image or placeholder */}
                       <div className="aspect-video overflow-hidden bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
                         {gallery.images.length > 0
@@ -169,7 +169,7 @@ const Resources = () => {
                   </h3>
                   <div className="grid gap-4">
                     {events.upcoming.map((event) => (
-                      <Card key={event.id} className="border-0 shadow-md">
+                      <Card key={event.id}>
                         <CardContent className="p-4 flex justify-between items-start gap-4">
                           <div className="space-y-1 flex-1">
                             <h4 className="font-semibold">{event.title}</h4>
@@ -203,7 +203,7 @@ const Resources = () => {
                   </h3>
                   <div className="grid gap-4">
                     {events.past.map((event) => (
-                      <Card key={event.id} className="border-0 shadow-md opacity-75">
+                      <Card key={event.id} className="bg-transparent">
                         <CardContent className="p-4 flex justify-between items-start gap-4">
                           <div className="space-y-1">
                             <h4 className="font-semibold">{event.title}</h4>
@@ -233,7 +233,7 @@ const Resources = () => {
                 {announcements.map((announcement, index) => (
                   <ClipReveal key={announcement.id} delay={(index % 2) * 0.08} innerClassName="flex">
                     <Card
-                      className="border-0 shadow-md overflow-hidden flex flex-col w-full cursor-pointer hover:shadow-lg transition-shadow"
+                      className="overflow-hidden flex flex-col w-full cursor-pointer transition-colors hover:border-foreground/25"
                       onClick={() => openAnnouncement(announcement)}
                     >
                       {announcement.image && (
