@@ -103,6 +103,7 @@
   },
   "contact": {
     "title": "Contact Us",
+    "subtitle": "We'd love to hear from you. Write to us about invitations, collaborations or just to say hello.",
     "name": "Name",
     "name_placeholder": "Your name",
     "email": "Email",
@@ -121,6 +122,7 @@
   },
   "resources": {
     "title": "Resources",
+    "subtitle": "Photos, events and announcements from our ministry. See what we've done and what's coming next.",
     "photos": "Photo Gallery",
     "photo": "photo",
     "photos_count": "photos",

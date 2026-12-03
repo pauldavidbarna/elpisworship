@@ -68,7 +68,7 @@ const Contact = () => {
 
   return (
     <Layout>
-      <PageHero title={t('contact.title')} />
+      <PageHero title={t('contact.title')} subtitle={t('contact.subtitle')} />
 
       {/* Contact Form & Info */}
       <section className="py-20">

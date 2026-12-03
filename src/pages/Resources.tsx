@@ -78,7 +78,7 @@ const Resources = () => {
 
   return (
     <Layout>
-      <PageHero title={t('resources.title')} />
+      <PageHero title={t('resources.title')} subtitle={t('resources.subtitle')} />
 
       {/* Tabs */}
       <section className="py-20">
