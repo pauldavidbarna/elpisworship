@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
-import { Mail, Send, Instagram, Youtube, Music, Facebook, Loader2 } from 'lucide-react';
+import { Send, Instagram, Youtube, Music, Facebook, Loader2 } from 'lucide-react';
 import TikTokIcon from '@/components/TikTokIcon';
 import { Layout } from '@/components/layout';
+import { PageHero } from '@/components/PageHero';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,7 +12,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { usePageMeta } from '@/hooks/usePageMeta';
-import { ClipReveal, PopIn, RevealText } from '@/components/motion';
+import { ClipReveal, RevealText } from '@/components/motion';
 
 const Contact = () => {
   usePageMeta('Contact', 'Get in touch with Elpis Worship — send us a message or follow us on social media.');
@@ -67,21 +68,7 @@ const Contact = () => {
 
   return (
     <Layout>
-      {/* Hero */}
-      <section className="py-14 md:py-20 hero-gradient text-white">
-        <div className="container mx-auto px-4 text-center">
-          <PopIn trigger="mount" className="mb-6">
-            <Mail className="h-16 w-16 text-primary-ink" />
-          </PopIn>
-          <RevealText
-            as="h1"
-            trigger="mount"
-            text={t('contact.title')}
-            delay={0.15}
-            className="font-display text-[42px] md:text-[62px] font-bold mb-6"
-          />
-        </div>
-      </section>
+      <PageHero title={t('contact.title')} />
 
       {/* Contact Form & Info */}
       <section className="py-20">

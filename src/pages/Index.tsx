@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, Instagram } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Layout } from '@/components/layout';
 import { EventList } from '@/components/EventRow';
+import { VideoCard, type YTVideo } from '@/components/VideoCard';
 import heroImage from '@/assets/hero-worship.jpg';
 
 import { isUpcomingEvent } from '@/lib/resourcesData';
@@ -22,7 +23,7 @@ interface IGPost {
 }
 
 const Index = () => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   usePageMeta('Home', 'Elpis Worship — worship band dedicated to glorifying God through music.');
   const { events, heroImages } = useResourcesData();
   const upcomingEvents = events.filter((e) => isUpcomingEvent(e)).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
@@ -31,6 +32,13 @@ const Index = () => {
 
   const [current, setCurrent] = useState(0);
   const [igPosts, setIgPosts] = useState<IGPost[]>([]);
+  const [videos, setVideos] = useState<YTVideo[]>([]);
+  const navigate = useNavigate();
+
+  // Same cached request the Play page uses, so opening Play afterwards is instant.
+  useEffect(() => {
+    fetchCached<YTVideo[]>('/api/youtube-playlist').then(setVideos).catch(() => setVideos([]));
+  }, []);
 
   useEffect(() => {
     fetchCached<IGPost[]>('/api/instagram-feed')
@@ -127,6 +135,33 @@ const Index = () => {
           </div>
         </div>
       </section>
+
+      {/* From Elpis Play: three videos with the same cards as the Play page */}
+      {videos.length > 0 && (
+        <section className="py-20">
+          <div className="container mx-auto px-4">
+            <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
+              <div className="max-w-2xl">
+                <RevealText as="h2" text={t('play.title')} className="font-display text-[32px] md:text-[44px] font-semibold" />
+                <p className="mt-3 text-lg text-muted-foreground">{t('play.description')}</p>
+              </div>
+              <Button asChild variant="outline" className={OUTLINE_FILL}>
+                <Link to="/play">
+                  {t('home.all_videos')}
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </Button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {videos.slice(0, 3).map((video, index) => (
+                <ClipReveal key={video.videoId} delay={index * 0.08}>
+                  <VideoCard video={video} label={t('play.title')} onPlay={() => navigate(`/play?v=${video.videoId}`)} />
+                </ClipReveal>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Upcoming Events */}
       {upcomingEvents.length > 0 && <section className="py-20">

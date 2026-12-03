@@ -1,9 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion'; // AnimatePresence used for PdfViewer
-import { PopIn, RevealText } from '@/components/motion';
 import { Music, Download, Search, X, Play, Loader2, ChevronRight } from 'lucide-react';
 import { Layout } from '@/components/layout';
+import { PageHero } from '@/components/PageHero';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { usePageMeta } from '@/hooks/usePageMeta';
@@ -280,29 +280,7 @@ const Lyrics = () => {
 
   return (
     <Layout>
-      {/* Hero */}
-      <section className="py-20 md:py-28 hero-gradient text-white text-center">
-        <div className="container mx-auto px-4">
-          <PopIn trigger="mount" className="mb-4">
-            <Music className="h-14 w-14 text-primary-ink" />
-          </PopIn>
-          <RevealText
-            as="h1"
-            trigger="mount"
-            text={t('lyrics.title')}
-            delay={0.15}
-            className="font-display text-[42px] md:text-[62px] font-bold mb-4"
-          />
-          <RevealText
-            as="p"
-            split={false}
-            trigger="mount"
-            text={t('lyrics.subtitle')}
-            delay={0.45}
-            className="text-white/70 text-lg max-w-xl mx-auto"
-          />
-        </div>
-      </section>
+      <PageHero title={t('lyrics.title')} subtitle={t('lyrics.subtitle')} />
 
       {/* Content */}
       <section className="py-16">

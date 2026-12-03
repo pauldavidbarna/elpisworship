@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Image, Calendar, ArrowRight, Megaphone, X, ChevronLeft, ChevronRight } from 'lucide-react';
 
 import { Layout } from '@/components/layout';
+import { PageHero } from '@/components/PageHero';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { EventList } from '@/components/EventRow';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -13,7 +14,7 @@ import { usePageMeta } from '@/hooks/usePageMeta';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
 import LazyImage from '@/components/ui/lazy-image';
 import { trackEvent } from '@/hooks/useAnalytics';
-import { ClipReveal, RevealText } from '@/components/motion';
+import { ClipReveal } from '@/components/motion';
 
 const Resources = () => {
   usePageMeta('Resources', 'Browse Elpis Worship photos, upcoming events and announcements.');
@@ -77,17 +78,7 @@ const Resources = () => {
 
   return (
     <Layout>
-      {/* Hero */}
-      <section className="py-20 md:py-32 hero-gradient text-white">
-        <div className="container mx-auto px-4 text-center">
-          <RevealText
-            as="h1"
-            trigger="mount"
-            text={t('resources.title')}
-            className="font-display text-[42px] md:text-[62px] font-bold mb-6"
-          />
-        </div>
-      </section>
+      <PageHero title={t('resources.title')} />
 
       {/* Tabs */}
       <section className="py-20">

@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Target, Heart, Lightbulb, Instagram } from 'lucide-react';
 import { Layout } from '@/components/layout';
+import { PageHero } from '@/components/PageHero';
 import LazyImage from '@/components/ui/lazy-image';
 import { useResourcesData } from '@/hooks/useResourcesData';
 import { usePageMeta } from '@/hooks/usePageMeta';
@@ -42,25 +43,7 @@ const About = () => {
 
   return (
     <Layout>
-      {/* Hero */}
-      <section className="py-14 md:py-20 hero-gradient text-white">
-        <div className="container mx-auto px-4 text-center">
-          <RevealText
-            as="h1"
-            trigger="mount"
-            text={t('about.title')}
-            className="font-display text-[42px] md:text-[62px] font-bold mb-6"
-          />
-          <RevealText
-            as="p"
-            split={false}
-            trigger="mount"
-            text={t('about.motto')}
-            delay={0.35}
-            className="text-xl text-white/80"
-          />
-        </div>
-      </section>
+      <PageHero title={t('about.title')} subtitle={t('about.motto')} />
 
       {/* Who We Are */}
       <section className="py-20">

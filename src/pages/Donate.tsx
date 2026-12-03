@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { Heart, Coffee, ExternalLink } from 'lucide-react';
+import { Coffee, ExternalLink } from 'lucide-react';
 import { Layout } from '@/components/layout';
+import { PageHero } from '@/components/PageHero';
 import { Button } from '@/components/ui/button';
 import { ClipReveal, PopIn, RevealText } from '@/components/motion';
 import { usePageMeta } from '@/hooks/usePageMeta';
@@ -11,34 +12,12 @@ const Donate = () => {
 
   return (
     <Layout>
-      {/* Hero */}
-      <section className="py-14 md:py-20 hero-gradient text-white">
-        <div className="container mx-auto px-4 text-center">
-          <PopIn trigger="mount" className="mb-6">
-            <Heart className="h-16 w-16 text-primary-ink" />
-          </PopIn>
-          <RevealText
-            as="h1"
-            trigger="mount"
-            text={t('donate.title')}
-            delay={0.15}
-            className="font-display text-[42px] md:text-[62px] font-bold mb-6"
-          />
-          <RevealText
-            as="p"
-            split={false}
-            trigger="mount"
-            text={t('donate.subtitle')}
-            delay={0.45}
-            className="text-xl text-white/80 max-w-2xl mx-auto"
-          />
-        </div>
-      </section>
+      <PageHero title={t('donate.title')} subtitle={t('donate.subtitle')} />
 
       {/* Message & CTA */}
       <section className="py-20">
         <div className="container mx-auto px-4">
-          <div className="max-w-3xl mx-auto text-center">
+          <div className="max-w-3xl">
             <RevealText
               as="p"
               split={false}

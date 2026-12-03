@@ -30,12 +30,6 @@ import {
 const ADMIN_PASSWORD = 'elpis2024';
 const AUTH_KEY = 'elpis_admin_auth';
 
-function extractYoutubeId(input: string): string {
-  const m = input.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\n?#]+)/);
-  if (m) return m[1];
-  return input.trim();
-}
-
 // ── Photos Admin ───────────────────────────────────────────────────────────
 
 function PhotosAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: ResourcesData) => void }) {

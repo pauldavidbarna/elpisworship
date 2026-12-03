@@ -1,8 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { Shield } from 'lucide-react';
 import { Layout } from '@/components/layout';
+import { PageHero } from '@/components/PageHero';
 import { usePageMeta } from '@/hooks/usePageMeta';
-import { PopIn, RevealText } from '@/components/motion';
 
 const PrivacyPolicy = () => {
   usePageMeta('Privacy Policy', 'Privacy policy for Elpis Worship website.');
@@ -11,28 +10,7 @@ const PrivacyPolicy = () => {
 
   return (
     <Layout>
-      <section className="py-20 md:py-28 hero-gradient text-white text-center">
-        <div className="container mx-auto px-4">
-          <PopIn trigger="mount" className="mb-4">
-            <Shield className="h-14 w-14 text-primary-ink" />
-          </PopIn>
-          <RevealText
-            as="h1"
-            trigger="mount"
-            text={t('privacy.title')}
-            delay={0.15}
-            className="font-display text-[42px] md:text-[62px] font-bold"
-          />
-          <RevealText
-            as="p"
-            split={false}
-            trigger="mount"
-            text={t('privacy.last_updated')}
-            delay={0.45}
-            className="text-white/60 mt-3 text-sm"
-          />
-        </div>
-      </section>
+      <PageHero title={t('privacy.title')} subtitle={t('privacy.last_updated')} />
 
       <section className="py-16">
         <div className="container mx-auto px-4 max-w-3xl prose prose-neutral dark:prose-invert">
