@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { ticketEvent } from '../src/config/ticketEvent.js';
+import { sessionFor, sessionSlugs, ticketEvent } from '../src/config/ticketEvent.js';
 import { db, type TicketRow } from './_lib/tickets/db.js';
 import { sendReminderEmails } from './_lib/tickets/email.js';
 import { sendSms, smsEnabled } from './_lib/tickets/sms.js';
@@ -20,7 +20,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const now = new Date();
   const today = dayInZone(now);
   const tomorrow = dayInZone(new Date(now.getTime() + 24 * 60 * 60 * 1000));
-  const eventDay = dayInZone(new Date(ticketEvent.startsAt));
+  // All slots are on the same day; the first one decides when reminders go out.
+  const eventDay = dayInZone(new Date(ticketEvent.sessions[0].startsAt));
   const result: Record<string, number> = {};
 
   try {
@@ -28,7 +29,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const { data, error } = await db()
         .from('event_tickets')
         .select('*')
-        .eq('event_slug', ticketEvent.slug)
+        .in('event_slug', sessionSlugs())
         .is('reminder_email_sent_at', null)
         .is('checked_in_at', null)
         .not('email', 'is', null);
@@ -44,7 +45,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const { data, error } = await db()
         .from('event_tickets')
         .select('*')
-        .eq('event_slug', ticketEvent.slug)
+        .in('event_slug', sessionSlugs())
         .is('reminder_sms_sent_at', null)
         .is('checked_in_at', null)
         .not('phone', 'is', null);
@@ -52,7 +53,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       let sent = 0;
       for (const t of (data ?? []) as TicketRow[]) {
         try {
-          await sendSms(t.phone!, T[t.lang].sms(ticketEvent.title[t.lang], formatTime(ticketEvent.startsAt, t.lang)));
+          await sendSms(t.phone!, T[t.lang].sms(ticketEvent.title[t.lang], formatTime(sessionFor(t.event_slug).startsAt, t.lang)));
           await db().from('event_tickets').update({ reminder_sms_sent_at: new Date().toISOString() } as never).eq('id', t.id);
           sent++;
         } catch (err) {

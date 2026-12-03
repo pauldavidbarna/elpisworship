@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { sessionFor, ticketEvent } from '@/config/ticketEvent';
 
 // Tickets have their own admin session, signed by the server, because the main admin
 // password lives in the browser bundle. The token is kept for the session's 16 h so a
@@ -7,6 +8,7 @@ const TOKEN_KEY = 'elpis_tickets_admin';
 
 export interface AdminTicket {
   id: string;
+  event_slug: string;
   code: string;
   name: string;
   email: string | null;
@@ -28,6 +30,14 @@ export interface AdminStats {
   newsletter: number;
   capacity: number;
 }
+
+export interface AdminSessionStats extends AdminStats {
+  slug: string;
+}
+
+/** "18:00" for a ticket's slot, used to tell the slots apart in lists and at the door. */
+export const slotOf = (slug: string) =>
+  new Date(sessionFor(slug).startsAt).toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: ticketEvent.timeZone });
 
 export class UnauthorizedError extends Error {}
 
@@ -100,13 +110,13 @@ export function matchesQuery(t: AdminTicket, query: string): boolean {
 }
 
 export function downloadCsv(tickets: AdminTicket[], slug: string) {
-  const header = ['Code', 'Name', 'Guests', 'Guest name', 'Email', 'Phone', 'Newsletter', 'Language', 'Source', 'Created', 'Checked in', 'Checked in by'];
+  const header = ['Slot', 'Code', 'Name', 'Guests', 'Guest name', 'Email', 'Phone', 'Newsletter', 'Language', 'Source', 'Created', 'Checked in', 'Checked in by'];
   const cell = (v: unknown) => {
     const s = v == null ? '' : String(v);
     return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const rows = tickets.map((t) => [
-    t.code, t.name, t.guests, t.guest_name, t.email, t.phone, t.newsletter_consent ? 'yes' : 'no', t.lang, t.source,
+    slotOf(t.event_slug), t.code, t.name, t.guests, t.guest_name, t.email, t.phone, t.newsletter_consent ? 'yes' : 'no', t.lang, t.source,
     new Date(t.created_at).toLocaleString('el-GR'), t.checked_in_at ? new Date(t.checked_in_at).toLocaleString('el-GR') : '', t.checked_in_by,
   ]);
   // The BOM makes Excel read the file as UTF-8, so Greek and diacritics display correctly.

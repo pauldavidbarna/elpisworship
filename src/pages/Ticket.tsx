@@ -4,14 +4,15 @@ import { useTranslation } from 'react-i18next';
 import { CalendarPlus, CheckCircle2, Download, Loader2, MapPin, TicketX } from 'lucide-react';
 import { Layout } from '@/components/layout';
 import { Button } from '@/components/ui/button';
-import { ticketEvent } from '@/config/ticketEvent';
-import { eventLang, formatEventDate, formatEventTime, googleCalendarUrl } from '@/lib/tickets';
+import { sessionFor, ticketEvent, venueLine } from '@/config/ticketEvent';
+import { eventLang, formatEventDate, formatEventTime, googleCalendarUrl, sessionTime } from '@/lib/tickets';
 
 interface TicketData {
   code: string;
   name: string;
   guests: number;
   guestName: string | null;
+  session: string;
   checkedInAt: string | null;
   qr: string;
 }
@@ -73,10 +74,11 @@ const Ticket = () => {
   }
 
   const holder = ticket.guests > 1 ? `${ticket.name} + ${ticket.guests - 1}` : ticket.name;
+  const session = sessionFor(ticket.session);
   const details = [
-    { label: t('tickets.date'), value: formatEventDate(ticketEvent.startsAt, lang) },
-    { label: t('tickets.time'), value: `${formatEventTime(ticketEvent.startsAt, lang)} – ${formatEventTime(ticketEvent.endsAt, lang)}` },
-    { label: t('tickets.venue'), value: `${ticketEvent.venue.name}, ${ticketEvent.venue.address}`, extra: ticketEvent.venue.landmark?.[lang] },
+    { label: t('tickets.date'), value: formatEventDate(session.startsAt, lang) },
+    { label: t('tickets.time'), value: sessionTime(session, lang) },
+    { label: t('tickets.venue'), value: venueLine(), extra: ticketEvent.venue.landmark?.[lang] },
   ];
 
   return (
@@ -94,7 +96,13 @@ const Ticket = () => {
               <p className="text-sm font-semibold text-primary-ink">{ticketEvent.title[lang]}</p>
               <h1 className="font-display text-3xl font-bold tracking-tight mt-1 break-words">{holder}</h1>
               {ticket.guestName && <p className="text-sm text-muted-foreground mt-1 break-words">{ticket.guestName}</p>}
-              <p className="mt-3 inline-flex rounded-full bg-muted px-3 py-1 text-sm font-medium">{t('tickets.ticket_admits', { count: ticket.guests })}</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {/* With two time slots the ticket's own time is the thing to get right, so it leads. */}
+                {ticketEvent.sessions.length > 1 && (
+                  <p className="inline-flex rounded-full bg-primary px-3 py-1 text-sm font-semibold text-primary-foreground tabular-nums">{sessionTime(session, lang)}</p>
+                )}
+                <p className="inline-flex rounded-full bg-muted px-3 py-1 text-sm font-medium">{t('tickets.ticket_admits', { count: ticket.guests })}</p>
+              </div>
 
               {ticket.checkedInAt && (
                 <div className="mt-4 flex items-center gap-2 rounded-2xl bg-primary/10 px-4 py-3 text-sm font-medium">
@@ -134,7 +142,7 @@ const Ticket = () => {
               <a href={ticketEvent.venue.mapsUrl} target="_blank" rel="noopener noreferrer"><MapPin className="h-4 w-4" aria-hidden="true" />{t('tickets.open_map')}</a>
             </Button>
             <Button asChild variant="outline" size="sm">
-              <a href={googleCalendarUrl(lang)} target="_blank" rel="noopener noreferrer"><CalendarPlus className="h-4 w-4" aria-hidden="true" />{t('tickets.add_calendar')}</a>
+              <a href={googleCalendarUrl(session, lang)} target="_blank" rel="noopener noreferrer"><CalendarPlus className="h-4 w-4" aria-hidden="true" />{t('tickets.add_calendar')}</a>
             </Button>
             <Button asChild variant="outline" size="sm">
               <a href={`/api/tickets?action=pdf&t=${encodeURIComponent(token)}`}><Download className="h-4 w-4" aria-hidden="true" />PDF</a>

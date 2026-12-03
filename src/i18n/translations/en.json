@@ -225,6 +225,10 @@
     "not_enough_text_one": "Only {{count}} seat is left. Please reduce your group and try again.",
     "not_enough_text_other": "Only {{count}} seats are left. Please reduce your group and try again.",
     "ticket_admits_one": "Admits {{count}} person",
-    "ticket_admits_other": "Admits {{count}} people"
+    "ticket_admits_other": "Admits {{count}} people",
+    "times": "Times",
+    "choose_time": "Choose a time",
+    "err_session": "Please choose a time.",
+    "slot_full": "That time just filled up. Please choose the other one."
   }
 }

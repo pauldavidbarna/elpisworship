@@ -1,4 +1,4 @@
-import { ticketEvent, SITE_URL, type Lang } from '../../../src/config/ticketEvent.js';
+import { ticketEvent, SITE_URL, type Lang, type TicketSession } from '../../../src/config/ticketEvent.js';
 import { ticketToken } from './token.js';
 import type { TicketRow } from './db.js';
 
@@ -56,8 +56,8 @@ export function formatTime(iso: string, lang: Lang): string {
   return new Intl.DateTimeFormat(LOCALE[lang], { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: ticketEvent.timeZone }).format(new Date(iso));
 }
 
-export function timeRange(lang: Lang): string {
-  return `${formatTime(ticketEvent.startsAt, lang)} – ${formatTime(ticketEvent.endsAt, lang)}`;
+export function timeRange(session: TicketSession, lang: Lang): string {
+  return `${formatTime(session.startsAt, lang)} – ${formatTime(session.endsAt, lang)}`;
 }
 
 /** "Maria Popescu + 3 (Andrei, Ioana, Mihai)" */

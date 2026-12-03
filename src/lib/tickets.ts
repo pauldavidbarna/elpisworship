@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ticketEvent, type Lang } from '@/config/ticketEvent';
+import { ticketEvent, venueLine, type Lang, type TicketSession } from '@/config/ticketEvent';
 
 export const eventLang = (lng: string): Lang => (lng === 'en' ? 'en' : 'gr');
 
@@ -15,25 +15,35 @@ export function formatEventTime(iso: string, lang: Lang): string {
   return new Intl.DateTimeFormat(LOCALE[lang], { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: ticketEvent.timeZone }).format(new Date(iso));
 }
 
-export function googleCalendarUrl(lang: Lang): string {
+/** "18:00 – 19:30" */
+export function sessionTime(session: TicketSession, lang: Lang): string {
+  return `${formatEventTime(session.startsAt, lang)} – ${formatEventTime(session.endsAt, lang)}`;
+}
+
+export function googleCalendarUrl(session: TicketSession, lang: Lang): string {
   const stamp = (iso: string) => new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   const params = new URLSearchParams({
     action: 'TEMPLATE',
     text: ticketEvent.title[lang],
-    dates: `${stamp(ticketEvent.startsAt)}/${stamp(ticketEvent.endsAt)}`,
-    location: `${ticketEvent.venue.name}, ${ticketEvent.venue.address}`,
+    dates: `${stamp(session.startsAt)}/${stamp(session.endsAt)}`,
+    location: venueLine(),
     details: ticketEvent.subtitle[lang],
     ctz: ticketEvent.timeZone,
   });
   return `https://calendar.google.com/calendar/render?${params}`;
 }
 
+export interface SessionStats {
+  slug: string;
+  capacity: number;
+  claimed: number;
+  remaining: number;
+  showCount: boolean;
+}
+
 export interface TicketStats {
   enabled: boolean;
-  capacity?: number;
-  claimed?: number;
-  remaining?: number;
-  showCount?: boolean;
+  sessions?: SessionStats[];
 }
 
 /** Live seat counter: polls every 15 s, but only while the tab is visible. */

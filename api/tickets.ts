@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { ticketEvent } from '../src/config/ticketEvent.js';
+import { isSessionSlug, sessionSlugs, ticketEvent } from '../src/config/ticketEvent.js';
 import { claimWithFreshCode, countTickets, db, findTicketByCode, type TicketRow } from './_lib/tickets/db.js';
 import { sendTicketEmail } from './_lib/tickets/email.js';
 import { syncTicketHolder } from './_lib/tickets/marketing.js';
@@ -23,22 +23,27 @@ async function ticketFromToken(req: VercelRequest): Promise<TicketRow | null> {
   const code = verifyTicketToken(tokenParam(req));
   if (!code) return null;
   const ticket = await findTicketByCode(code);
-  return ticket && ticket.event_slug === ticketEvent.slug ? ticket : null;
+  return ticket && isSessionSlug(ticket.event_slug) ? ticket : null;
 }
 
 async function stats(res: VercelResponse) {
   res.setHeader('Cache-Control', 'no-store');
   if (!ticketEvent.enabled) return res.json({ enabled: false });
   // Capacity counts people, so a group ticket takes as many seats as it admits.
-  const { people } = await countTickets(ticketEvent.slug);
-  return res.json({
-    enabled: true,
-    capacity: ticketEvent.capacity,
-    claimed: people,
-    remaining: Math.max(0, ticketEvent.capacity - people),
-    maxGroupSize: ticketEvent.maxGroupSize,
-    showCount: people >= ticketEvent.showCountAfter,
-  });
+  // Each time slot has its own seats.
+  const sessions = await Promise.all(
+    ticketEvent.sessions.map(async (s) => {
+      const { people } = await countTickets(s.slug);
+      return {
+        slug: s.slug,
+        capacity: s.capacity,
+        claimed: people,
+        remaining: Math.max(0, s.capacity - people),
+        showCount: people >= ticketEvent.showCountAfter,
+      };
+    }),
+  );
+  return res.json({ enabled: true, maxGroupSize: ticketEvent.maxGroupSize, sessions });
 }
 
 async function claim(req: VercelRequest, res: VercelResponse) {
@@ -58,27 +63,36 @@ async function claim(req: VercelRequest, res: VercelResponse) {
   const guests = parseGroupSize(body.guests, ticketEvent.maxGroupSize);
   const guestName = guests && guests > 1 ? cleanText(body.guestName, 300) || null : null;
   const lang = body.lang === 'en' ? 'en' : 'gr';
+  // With a single slot the form doesn't ask, so default to it.
+  const sessionSlug = ticketEvent.sessions.length === 1 ? ticketEvent.sessions[0].slug : body.session;
 
   if (name.length < 2) return res.status(400).json({ status: 'invalid', field: 'name' });
   if (!isEmail(email)) return res.status(400).json({ status: 'invalid', field: 'email' });
   if (!phone) return res.status(400).json({ status: 'invalid', field: 'phone' });
   if (!guests) return res.status(400).json({ status: 'invalid', field: 'guests' });
+  if (!isSessionSlug(sessionSlug)) return res.status(400).json({ status: 'invalid', field: 'session' });
+  const session = ticketEvent.sessions.find((s) => s.slug === sessionSlug)!;
   if (body.gdpr !== true) return res.status(400).json({ status: 'invalid', field: 'gdpr' });
   if (!(await passesRecaptcha(body.recaptcha, ip))) return res.status(400).json({ status: 'invalid', field: 'recaptcha' });
 
-  const result = await claimWithFreshCode(
-    { slug: ticketEvent.slug, capacity: ticketEvent.capacity, name, email, phone, guests, guestName, newsletter: body.newsletter === true, lang, source: 'public' },
-    generateCode,
-  );
+  // One ticket per email for the whole event: someone already booked in another slot
+  // gets their existing ticket again instead of a second one.
+  const { data: existing } = await db().from('event_tickets').select('*').in('event_slug', sessionSlugs()).eq('email', email).limit(1).maybeSingle();
+
+  const result = existing
+    ? ({ ok: false, reason: 'duplicate' } as const)
+    : await claimWithFreshCode(
+        { slug: session.slug, capacity: session.capacity, name, email, phone, guests, guestName, newsletter: body.newsletter === true, lang, source: 'public' },
+        generateCode,
+      );
 
   if (!result.ok && result.reason === 'full') return res.json({ status: 'full' });
   if (!result.ok && result.reason === 'not_enough') return res.json({ status: 'not_enough', remaining: result.remaining });
-
   if (!result.ok) {
     // Already signed up: send the existing ticket again rather than erroring. The
     // ticket only ever goes to the address on file, so this leaks nothing.
     if (rateLimited(`resend:${email}`, 3, 60 * 60 * 1000)) return res.json({ status: 'resent', emailSent: true });
-    const { data } = await db().from('event_tickets').select('*').eq('event_slug', ticketEvent.slug).eq('email', email).maybeSingle();
+    const data = existing ?? (await db().from('event_tickets').select('*').eq('event_slug', session.slug).eq('email', email).maybeSingle()).data;
     let emailSent = false;
     if (data) {
       try {
@@ -88,6 +102,7 @@ async function claim(req: VercelRequest, res: VercelResponse) {
         console.error('Ticket resend failed', err instanceof Error ? err.message : err);
       }
     }
+    // The resent email names their slot, so someone who picked the other one isn't misled.
     return res.json({ status: 'resent', emailSent });
   }
 
@@ -113,6 +128,7 @@ async function ticket(req: VercelRequest, res: VercelResponse) {
     name: t.name,
     guests: t.guests,
     guestName: t.guest_name,
+    session: t.event_slug,
     lang: t.lang,
     checkedInAt: t.checked_in_at,
     qr: ticketUrls(t.code).qr,

@@ -1,16 +1,14 @@
-import { ticketEvent, type Lang } from '../../../src/config/ticketEvent.js';
+import { ticketEvent, venueLine, type Lang, type TicketSession } from '../../../src/config/ticketEvent.js';
 
 const utcStamp = (iso: string) => new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 
-function location(): string {
-  return [ticketEvent.venue.name, ticketEvent.venue.address].filter(Boolean).join(', ');
-}
+const location = venueLine;
 
-export function googleCalendarUrl(lang: Lang, ticketPage: string): string {
+export function googleCalendarUrl(session: TicketSession, lang: Lang, ticketPage: string): string {
   const params = new URLSearchParams({
     action: 'TEMPLATE',
     text: ticketEvent.title[lang],
-    dates: `${utcStamp(ticketEvent.startsAt)}/${utcStamp(ticketEvent.endsAt)}`,
+    dates: `${utcStamp(session.startsAt)}/${utcStamp(session.endsAt)}`,
     location: location(),
     details: `${ticketEvent.subtitle[lang]}\n\n${ticketPage}`,
     ctz: ticketEvent.timeZone,
@@ -20,7 +18,7 @@ export function googleCalendarUrl(lang: Lang, ticketPage: string): string {
 
 const icsEscape = (s: string) => s.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/[,;]/g, (c) => `\\${c}`);
 
-export function icsFile(lang: Lang, code: string, ticketPage: string): string {
+export function icsFile(session: TicketSession, lang: Lang, code: string, ticketPage: string): string {
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -28,10 +26,10 @@ export function icsFile(lang: Lang, code: string, ticketPage: string): string {
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
-    `UID:${ticketEvent.slug}-${code}@elpisworship.com`,
+    `UID:${session.slug}-${code}@elpisworship.com`,
     `DTSTAMP:${utcStamp(new Date().toISOString())}`,
-    `DTSTART:${utcStamp(ticketEvent.startsAt)}`,
-    `DTEND:${utcStamp(ticketEvent.endsAt)}`,
+    `DTSTART:${utcStamp(session.startsAt)}`,
+    `DTEND:${utcStamp(session.endsAt)}`,
     `SUMMARY:${icsEscape(ticketEvent.title[lang])}`,
     `LOCATION:${icsEscape(location())}`,
     `DESCRIPTION:${icsEscape(`${ticketEvent.subtitle[lang]}\n${ticketPage}`)}`,

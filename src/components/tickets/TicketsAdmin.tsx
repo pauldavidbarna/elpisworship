@@ -10,13 +10,14 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ticketEvent } from '@/config/ticketEvent';
 import {
-  downloadCsv, holderLine, matchesQuery, timeOf, useTicketsAdmin, type AdminStats, type AdminTicket,
+  downloadCsv, holderLine, matchesQuery, slotOf, timeOf, useTicketsAdmin, type AdminSessionStats, type AdminStats, type AdminTicket,
 } from '@/lib/ticketsAdmin';
 import TicketsLogin from './TicketsLogin';
 
 interface ListResponse {
   tickets: AdminTicket[];
   stats: AdminStats;
+  sessions: AdminSessionStats[];
   slug: string;
   enabled: boolean;
 }
@@ -31,18 +32,19 @@ function AddGuestDialog({ open, onOpenChange, onAdd }: {
   const [phone, setPhone] = useState('');
   const [guests, setGuests] = useState(1);
   const [guestName, setGuestName] = useState('');
+  const [session, setSession] = useState(ticketEvent.sessions[0].slug);
   const [sendEmail, setSendEmail] = useState(true);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (open) { setName(''); setEmail(''); setPhone(''); setGuests(1); setGuestName(''); setSendEmail(true); setError(''); }
+    if (open) { setSession(ticketEvent.sessions[0].slug); setName(''); setEmail(''); setPhone(''); setGuests(1); setGuestName(''); setSendEmail(true); setError(''); }
   }, [open]);
 
   const save = async () => {
     setBusy(true);
     setError('');
-    const err = await onAdd({ name, email, phone, guests, guestName, sendEmail });
+    const err = await onAdd({ session, name, email, phone, guests, guestName, sendEmail });
     setBusy(false);
     if (err) setError(err);
     else onOpenChange(false);
@@ -54,6 +56,16 @@ function AddGuestDialog({ open, onOpenChange, onAdd }: {
         <DialogHeader><DialogTitle>Add guest manually</DialogTitle></DialogHeader>
         <p className="text-sm text-muted-foreground -mt-2">For artists, press, sponsors. Uses real seats from the capacity.</p>
         <div className="space-y-3 py-2">
+          {ticketEvent.sessions.length > 1 && (
+            <div className="space-y-1">
+              <Label>Time slot</Label>
+              <div className="grid grid-cols-2 gap-2">
+                {ticketEvent.sessions.map((x) => (
+                  <Button key={x.slug} type="button" variant={session === x.slug ? 'default' : 'outline'} onClick={() => setSession(x.slug)}>{slotOf(x.slug)}</Button>
+                ))}
+              </div>
+            </div>
+          )}
           <div className="space-y-1"><Label>Name *</Label><Input value={name} onChange={(e) => setName(e.target.value)} /></div>
           <div className="space-y-1"><Label>Email</Label><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
           <div className="space-y-1"><Label>Phone</Label><Input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} /></div>
@@ -121,9 +133,9 @@ export default function TicketsAdmin() {
   const add = async (payload: Record<string, unknown>): Promise<string | null> => {
     try {
       const res = await call<{ status: string; field?: string; emailSent?: boolean; remaining?: number }>('add', payload);
-      if (res.status === 'full') return 'All seats are taken. Delete a ticket first, or raise the capacity in the config.';
+      if (res.status === 'full') return 'All seats in this slot are taken. Delete a ticket first, or raise the capacity in the config.';
       if (res.status === 'not_enough') return `Only ${res.remaining} seat(s) left.`;
-      if (res.status === 'duplicate') return 'This email already has a ticket.';
+      if (res.status === 'duplicate') return 'This email already has a ticket (in one of the slots).';
       if (res.status === 'invalid') return `Invalid ${res.field}.`;
       await load();
       return null;
@@ -148,7 +160,7 @@ export default function TicketsAdmin() {
         <div>
           <h2 className="font-semibold text-lg">Tickets · {ticketEvent.title.en}</h2>
           <p className="text-xs text-muted-foreground">
-            slug <code>{ticketEvent.slug}</code> ·{' '}
+            {ticketEvent.sessions.map((x) => slotOf(x.slug)).join(' & ')} ·{' '}
             {ticketEvent.enabled ? <span className="text-primary-ink">sign-ups open</span> : <span>hidden (enabled: false in src/config/ticketEvent.ts)</span>}
           </p>
         </div>
@@ -176,6 +188,20 @@ export default function TicketsAdmin() {
         </div>
       )}
 
+      {data && data.sessions.length > 1 && (
+        <div className="grid grid-cols-2 gap-3 mb-4">
+          {data.sessions.map((x) => (
+            <Card key={x.slug} className="border shadow-sm">
+              <CardContent className="p-4">
+                <p className="text-xs text-muted-foreground">Slot {slotOf(x.slug)}</p>
+                <p className="text-2xl font-bold tabular-nums">{x.people} / {x.capacity}</p>
+                <p className="text-xs text-muted-foreground tabular-nums">{x.tickets} tickets · {x.checkedIn} in</p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+
       <div className="relative mb-3">
         <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
         <Input className="pl-9" placeholder="Search name, phone, email or code" value={query} onChange={(e) => setQuery(e.target.value)} />
@@ -187,6 +213,7 @@ export default function TicketsAdmin() {
             <CardContent className="p-3 md:p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
+                  {ticketEvent.sessions.length > 1 && <Badge variant="outline" className="tabular-nums">{slotOf(t.event_slug)}</Badge>}
                   <p className="font-medium">{holderLine(t)}</p>
                   <code className="text-xs text-muted-foreground">{t.code}</code>
                   {t.source === 'manual' && <Badge variant="secondary">manual</Badge>}

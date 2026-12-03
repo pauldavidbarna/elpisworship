@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { PDFDocument, rgb, type PDFFont, type PDFImage } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
-import { ticketEvent } from '../../../src/config/ticketEvent.js';
+import { sessionFor, ticketEvent, venueLine } from '../../../src/config/ticketEvent.js';
 import type { TicketRow } from './db.js';
 import { qrPng } from './qr.js';
 import { T, formatDate, siteUrl, timeRange, ticketUrls } from './text.js';
@@ -49,6 +49,7 @@ function drawCover(page: ReturnType<PDFDocument['addPage']>, img: PDFImage, heig
 
 export async function ticketPdf(ticket: TicketRow): Promise<Uint8Array> {
   const lang = ticket.lang;
+  const session = sessionFor(ticket.event_slug);
   const t = T[lang];
   const doc = await PDFDocument.create();
   doc.registerFontkit(fontkit);
@@ -101,9 +102,9 @@ export async function ticketPdf(ticket: TicketRow): Promise<Uint8Array> {
   // Details
   y -= 30;
   const rows: [string, string][] = [
-    [t.date, formatDate(ticketEvent.startsAt, lang)],
-    [t.time, timeRange(lang)],
-    [t.venue, `${ticketEvent.venue.name}, ${ticketEvent.venue.address}`],
+    [t.date, formatDate(session.startsAt, lang)],
+    [t.time, timeRange(session, lang)],
+    [t.venue, venueLine()],
   ];
   for (const [label, value] of rows) {
     page.drawText(caps(label), { x: M, y, size: 7.5, font: bold, color: muted });

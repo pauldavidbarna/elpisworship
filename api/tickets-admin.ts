@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { ticketEvent } from '../src/config/ticketEvent.js';
+import { isSessionSlug, sessionSlugs, ticketEvent } from '../src/config/ticketEvent.js';
 import { claimWithFreshCode, countTickets, db, findTicketByCode, type TicketRow } from './_lib/tickets/db.js';
 import { sendTicketEmail } from './_lib/tickets/email.js';
 import { syncTicketHolder } from './_lib/tickets/marketing.js';
@@ -18,7 +18,7 @@ async function scan(b: Body) {
   const code = verifyTicketToken(extractToken(String(b.input ?? '')));
   if (!code) return { result: 'invalid' as const };
   const ticket = await findTicketByCode(code);
-  if (!ticket || ticket.event_slug !== ticketEvent.slug) return { result: 'invalid' as const };
+  if (!ticket || !isSessionSlug(ticket.event_slug)) return { result: 'invalid' as const };
   return { result: ticket.checked_in_at ? ('used' as const) : ('ok' as const), ticket };
 }
 
@@ -28,7 +28,7 @@ async function checkIn(b: Body, admin: string) {
     .from('event_tickets')
     .update({ checked_in_at: new Date().toISOString(), checked_in_by: admin } as never)
     .eq('id', id(b))
-    .eq('event_slug', ticketEvent.slug)
+    .in('event_slug', sessionSlugs())
     .is('checked_in_at', null)
     .select('*')
     .maybeSingle();
@@ -43,7 +43,7 @@ async function undoCheckIn(b: Body) {
     .from('event_tickets')
     .update({ checked_in_at: null, checked_in_by: null } as never)
     .eq('id', id(b))
-    .eq('event_slug', ticketEvent.slug)
+    .in('event_slug', sessionSlugs())
     .select('*')
     .maybeSingle();
   if (error) throw new Error(error.message);
@@ -54,11 +54,14 @@ async function list() {
   const { data, error } = await db()
     .from('event_tickets')
     .select('*')
-    .eq('event_slug', ticketEvent.slug)
+    .in('event_slug', sessionSlugs())
     .order('created_at', { ascending: false });
   if (error) throw new Error(error.message);
-  const counts = await countTickets(ticketEvent.slug);
-  return { tickets: (data ?? []) as TicketRow[], stats: { ...counts, capacity: ticketEvent.capacity }, slug: ticketEvent.slug, enabled: ticketEvent.enabled };
+  // Per slot, plus the whole evening added up.
+  const sessions = await Promise.all(ticketEvent.sessions.map(async (s) => ({ slug: s.slug, ...(await countTickets(s.slug)), capacity: s.capacity })));
+  const sum = (k: 'tickets' | 'people' | 'checkedIn' | 'newsletter' | 'capacity') => sessions.reduce((n, s) => n + s[k], 0);
+  const stats = { tickets: sum('tickets'), people: sum('people'), checkedIn: sum('checkedIn'), newsletter: sum('newsletter'), capacity: sum('capacity') };
+  return { tickets: (data ?? []) as TicketRow[], stats, sessions, slug: ticketEvent.sessions[0].slug.replace(/-\d{4}$/, ''), enabled: ticketEvent.enabled };
 }
 
 async function addManual(b: Body) {
@@ -70,10 +73,17 @@ async function addManual(b: Body) {
   if (typeof b.phone === 'string' && b.phone.trim() && !phone) return { status: 'invalid', field: 'phone' };
   const guests = parseGroupSize(b.guests, ticketEvent.maxGroupSize);
   if (!guests) return { status: 'invalid', field: 'guests' };
+  const sessionSlug = ticketEvent.sessions.length === 1 ? ticketEvent.sessions[0].slug : b.session;
+  if (!isSessionSlug(sessionSlug)) return { status: 'invalid', field: 'session' };
+  const session = ticketEvent.sessions.find((s) => s.slug === sessionSlug)!;
+  if (email) {
+    const { data: existing } = await db().from('event_tickets').select('id').in('event_slug', sessionSlugs()).eq('email', email).limit(1).maybeSingle();
+    if (existing) return { status: 'duplicate' };
+  }
   const result = await claimWithFreshCode(
     {
-      slug: ticketEvent.slug,
-      capacity: ticketEvent.capacity,
+      slug: session.slug,
+      capacity: session.capacity,
       name,
       email,
       phone,
@@ -114,7 +124,7 @@ async function testEmail(b: Body) {
   if (!isEmail(email)) return { status: 'invalid', field: 'email' };
   const guests = parseGroupSize(b.guests ?? 1, ticketEvent.maxGroupSize) ?? 1;
   const sample: TicketRow = {
-    id: 'sample', event_slug: ticketEvent.slug, code: generateCode(),
+    id: 'sample', event_slug: isSessionSlug(b.session) ? b.session : ticketEvent.sessions[0].slug, code: generateCode(),
     name: cleanText(b.name, 80) || 'Elpis Worship', email, phone: null, guests,
     guest_name: guests > 1 ? cleanText(b.guestName, 200) || null : null,
     newsletter_consent: false, lang: b.lang === 'en' ? 'en' : 'gr', source: 'manual',
@@ -126,7 +136,7 @@ async function testEmail(b: Body) {
 }
 
 async function remove(b: Body) {
-  const { error } = await db().from('event_tickets').delete().eq('id', id(b)).eq('event_slug', ticketEvent.slug);
+  const { error } = await db().from('event_tickets').delete().eq('id', id(b)).in('event_slug', sessionSlugs());
   if (error) throw new Error(error.message);
   return { status: 'ok' };
 }

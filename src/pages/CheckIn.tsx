@@ -5,7 +5,7 @@ import type { IScannerControls } from '@zxing/browser';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ticketEvent } from '@/config/ticketEvent';
-import { holderLine, matchesQuery, timeOf, useTicketsAdmin, type AdminStats, type AdminTicket } from '@/lib/ticketsAdmin';
+import { holderLine, matchesQuery, slotOf, timeOf, useTicketsAdmin, type AdminStats, type AdminTicket } from '@/lib/ticketsAdmin';
 import TicketsLogin from '@/components/tickets/TicketsLogin';
 import { cn } from '@/lib/utils';
 
@@ -93,6 +93,8 @@ function Verdict({ scan, busy, onConfirm, onUndo, onClose }: {
             {scan.result === 'ok' && scan.confirmed ? '✓ ' : ''}{holderLine(scan.ticket)}
           </p>
           <p className="text-xl font-semibold opacity-90">{scan.ticket.guests === 1 ? '1 person' : `${scan.ticket.guests} people`} · {scan.ticket.code}</p>
+          {/* Two slots share the door: the slot is set large so staff catch a ticket for the other one. */}
+          {ticketEvent.sessions.length > 1 && <p className="mt-3 rounded-full bg-black/25 px-5 py-1.5 text-2xl font-bold tabular-nums">Slot {slotOf(scan.ticket.event_slug)}</p>}
           {scan.result === 'used' && scan.ticket.checked_in_at && (
             <p className="text-2xl font-bold mt-4">
               Already in at {timeOf(scan.ticket.checked_in_at)}{scan.ticket.checked_in_by ? ` (${scan.ticket.checked_in_by})` : ''}
@@ -242,7 +244,7 @@ const CheckIn = () => {
                 >
                   <p className="text-lg font-semibold">{holderLine(t)}</p>
                   <p className="text-sm text-muted-foreground">
-                    {t.code}{t.phone ? ` · ${t.phone}` : ''}
+                    {ticketEvent.sessions.length > 1 ? `${slotOf(t.event_slug)} · ` : ''}{t.code}{t.phone ? ` · ${t.phone}` : ''}
                     {t.checked_in_at && <span className="text-amber-600 font-medium"> · in at {timeOf(t.checked_in_at)}</span>}
                   </p>
                 </button>

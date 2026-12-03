@@ -1,5 +1,5 @@
 import { Resend } from 'resend';
-import { ticketEvent } from '../../../src/config/ticketEvent.js';
+import { sessionFor, ticketEvent, venueLine } from '../../../src/config/ticketEvent.js';
 import type { TicketRow } from './db.js';
 import { googleCalendarUrl, icsFile } from './calendar.js';
 import { ticketPdf } from './pdf.js';
@@ -21,6 +21,7 @@ function button(href: string, label: string, primary = false): string {
 /** Table-based layout: flex/grid break in Outlook and several webmail clients. */
 export function ticketEmailHtml(ticket: TicketRow, kind: 'confirmation' | 'reminder' = 'confirmation'): string {
   const lang = ticket.lang;
+  const session = sessionFor(ticket.event_slug);
   const t = T[lang];
   const { page, qr } = ticketUrls(ticket.code);
   // Gmail caches images by URL forever, so the deploy's commit is added to pick up a new poster.
@@ -52,9 +53,9 @@ ${poster ? `<tr><td><img src="${esc(poster)}" width="520" alt="${esc(ticketEvent
       <div style="font-family:Menlo,Consolas,monospace;font-size:20px;font-weight:700;letter-spacing:.18em;margin-top:6px">${esc(ticket.code)}</div>
     </td></tr>
     <tr><td style="padding:18px 22px 6px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-      ${detail(t.date, formatDate(ticketEvent.startsAt, lang))}
-      ${detail(t.time, timeRange(lang))}
-      ${detail(t.venue, `${ticketEvent.venue.name}, ${ticketEvent.venue.address}`, landmark ? `<div style="font-size:13px;color:${MUTED};margin-top:2px">${esc(landmark)}</div>` : '')}
+      ${detail(t.date, formatDate(session.startsAt, lang))}
+      ${detail(t.time, timeRange(session, lang))}
+      ${detail(t.venue, venueLine(), landmark ? `<div style="font-size:13px;color:${MUTED};margin-top:2px">${esc(landmark)}</div>` : '')}
     </table></td></tr>
   </table>
 </td></tr>
@@ -64,7 +65,7 @@ ${poster ? `<tr><td><img src="${esc(poster)}" width="520" alt="${esc(ticketEvent
     ${button(ticketEvent.venue.mapsUrl, t.openMap)}
   </tr></table>
   <table role="presentation" cellpadding="0" cellspacing="0"><tr>
-    ${button(googleCalendarUrl(lang, page), t.addCalendar)}
+    ${button(googleCalendarUrl(session, lang, page), t.addCalendar)}
   </tr></table>
 </td></tr>
 <tr><td style="padding:16px 28px 28px;font-size:13px;line-height:1.5;color:${MUTED}">
@@ -79,6 +80,7 @@ ${poster ? `<tr><td><img src="${esc(poster)}" width="520" alt="${esc(ticketEvent
 
 export function ticketEmailText(ticket: TicketRow, kind: 'confirmation' | 'reminder' = 'confirmation'): string {
   const lang = ticket.lang;
+  const session = sessionFor(ticket.event_slug);
   const t = T[lang];
   const { page } = ticketUrls(ticket.code);
   return [
@@ -88,9 +90,9 @@ export function ticketEmailText(ticket: TicketRow, kind: 'confirmation' | 'remin
     '',
     `${ticketEvent.title[lang]} — ${holderLine(ticket)}`,
     t.admits(ticket.guests),
-    `${t.date}: ${formatDate(ticketEvent.startsAt, lang)}`,
-    `${t.time}: ${timeRange(lang)}`,
-    `${t.venue}: ${ticketEvent.venue.name}, ${ticketEvent.venue.address}`,
+    `${t.date}: ${formatDate(session.startsAt, lang)}`,
+    `${t.time}: ${timeRange(session, lang)}`,
+    `${t.venue}: ${venueLine()}`,
     `${t.code}: ${ticket.code}`,
     '',
     `${t.viewTicket}: ${page}`,
@@ -121,7 +123,7 @@ export async function sendTicketEmail(ticket: TicketRow): Promise<void> {
     text: ticketEmailText(ticket),
     attachments: [
       { filename: `ticket-${ticket.code}.pdf`, content: Buffer.from(pdf) },
-      { filename: 'event.ics', content: Buffer.from(icsFile(lang, ticket.code, page)), contentType: 'text/calendar; charset=utf-8; method=PUBLISH' },
+      { filename: 'event.ics', content: Buffer.from(icsFile(sessionFor(ticket.event_slug), lang, ticket.code, page)), contentType: 'text/calendar; charset=utf-8; method=PUBLISH' },
     ],
   });
   if (error) throw new Error(`Resend: ${error.message}`);
