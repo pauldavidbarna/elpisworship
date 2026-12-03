@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Sun, Moon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useTheme } from '@/contexts/ThemeContext';
+import { useTheme } from '@/contexts/theme';
 
 const ThemeToggle = () => {
   const { theme, toggleTheme } = useTheme();

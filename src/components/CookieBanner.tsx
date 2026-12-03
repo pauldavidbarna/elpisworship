@@ -6,10 +6,6 @@ import { Cookie } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 const CONSENT_KEY = 'elpis_cookie_consent';
 
-export function useCookieConsent() {
-  return localStorage.getItem(CONSENT_KEY);
-}
-
 const CookieBanner = () => {
   const { t } = useTranslation();
   const [visible, setVisible] = useState(false);

@@ -23,26 +23,26 @@ const ElpisPlay = () => {
 
   const [videos, setVideos] = useState<YTVideo[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
   const [activeVideo, setActiveVideo] = useState<YTVideo | null>(null);
   const closeVideo = () => setActiveVideo(null);
   const videoModalRef = useFocusTrap(activeVideo ? closeVideo : undefined);
 
+  // /play?v=<id> (from the home page) opens that video straight away. Read once, on arrival.
   const [searchParams] = useSearchParams();
+  const [wantedId] = useState(() => searchParams.get('v'));
 
   useEffect(() => {
     fetchPlaylistVideos()
       .then((v) => {
         setVideos(v);
-        if (v.length === 0) setError(t('play.no_videos'));
-        // /play?v=<id> (from the home page) opens that video straight away
-        const wanted = searchParams.get('v');
-        const match = wanted ? v.find((x) => x.videoId === wanted) : undefined;
+        if (v.length === 0) setError(true);
+        const match = wantedId ? v.find((x) => x.videoId === wantedId) : undefined;
         if (match) setActiveVideo(match);
       })
-      .catch((e) => setError(String(e)))
+      .catch(() => setError(true))
       .finally(() => setLoading(false));
-  }, []);
+  }, [wantedId]);
 
   return (
     <Layout>

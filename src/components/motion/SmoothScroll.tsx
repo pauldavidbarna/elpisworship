@@ -1,10 +1,8 @@
-import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import Lenis from 'lenis';
 
-const LenisContext = createContext<Lenis | null>(null);
-
-export const useLenis = () => useContext(LenisContext);
+import { LenisContext } from './lenis';
 
 // Inertia scrolling (as on two26.studio). Skipped for reduced-motion users and on
 // /admin, whose long forms and dialogs are easier to work with on native scroll.

@@ -5,7 +5,8 @@ import { ArrowRight, Instagram } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Layout } from '@/components/layout';
 import { EventList } from '@/components/EventRow';
-import { VideoCard, newestFirst, type YTVideo } from '@/components/VideoCard';
+import { VideoCard } from '@/components/VideoCard';
+import { newestFirst, type YTVideo } from '@/lib/videos';
 import heroImage from '@/assets/hero-worship.jpg';
 
 import { isUpcomingEvent } from '@/lib/resourcesData';

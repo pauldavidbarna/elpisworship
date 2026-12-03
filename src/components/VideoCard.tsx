@@ -1,18 +1,8 @@
 import { Play } from 'lucide-react';
 
-export interface YTVideo {
-  videoId: string;
-  title: string;
-  thumbnail: string;
-  publishedAt?: string;
-}
+import { shortVideoTitle, type YTVideo } from '@/lib/videos';
 
-// Newest first by YouTube publish date; videos without a date keep their playlist order at the end.
-export const newestFirst = (videos: YTVideo[]) =>
-  [...videos].sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? ''));
-
-// Video titles all end in " - Elpis Worship"; on our own site that's noise.
-export const shortVideoTitle = (title: string) => title.replace(/\s*[-–]\s*Elpis Worship.*$/i, '');
+export type { YTVideo };
 
 // Thumbnail-led card: the frame is the card, title and an always-visible play button on a
 // bottom scrim (pattern from 21st.dev "Video Thumbnail Player"). Used on Play and the home page.
