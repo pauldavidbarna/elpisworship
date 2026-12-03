@@ -60,7 +60,7 @@ const Index = () => {
       {/* Hero: the photo in an inset rounded frame, headline bottom-left on the site's 1140px edge,
           the same bottom scrim as the image cards. */}
       <section className="px-2 pt-2 sm:px-3 sm:pt-3">
-        <div className="relative overflow-hidden rounded-[28px] bg-black h-[calc(100svh-4.5rem)] md:h-[calc(100svh-5.75rem)] min-h-[560px] max-h-[980px]">
+        <div className="relative overflow-hidden rounded-[28px] bg-black h-[calc(100svh-5rem)] md:h-[calc(100svh-6.5rem)] min-h-[560px] max-h-[980px]">
           {slides.map((slide, idx) => (
             <img
               key={idx}
