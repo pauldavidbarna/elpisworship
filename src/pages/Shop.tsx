@@ -79,7 +79,7 @@ const Shop = () => {
       {/* Products Grid */}
       <section className="py-20">
         <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto">
+          <div>
             {products.map((product, index) => (
               <ClipReveal key={product.id}>
                 <Card className="overflow-hidden border-0 shadow-xl">

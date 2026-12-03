@@ -75,7 +75,7 @@ const ElpisPlay = () => {
 
       {/* Videos Grid */}
       <section className="py-16">
-        <div className="container mx-auto px-4 max-w-7xl">
+        <div className="container mx-auto px-4">
           {loading ? (
             // Same grid and card size as the loaded videos, so nothing moves when they arrive.
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" aria-busy="true" aria-label={t('play.title')}>

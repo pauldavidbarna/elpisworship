@@ -35,7 +35,7 @@ const PrivacyPolicy = () => {
       </section>
 
       <section className="py-16">
-        <div className="container mx-auto px-4 max-w-2xl prose prose-neutral dark:prose-invert">
+        <div className="container mx-auto px-4 max-w-3xl prose prose-neutral dark:prose-invert">
           {isGr ? <ContentGR /> : <ContentEN />}
         </div>
       </section>

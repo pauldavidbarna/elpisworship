@@ -72,7 +72,7 @@ const Index = () => {
 
         {/* Hero Content */}
         <div className="relative z-10 container mx-auto px-4 text-center">
-          <div className="max-w-4xl mx-auto">
+          <div className="max-w-3xl mx-auto">
             <RevealText
               as="h1"
               trigger="mount"
@@ -110,7 +110,7 @@ const Index = () => {
       {/* Who We Are Preview */}
       <section className="py-20 md:py-32">
         <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto text-center">
+          <div className="max-w-3xl mx-auto text-center">
             <RevealText
               as="h2"
               text={t('home.who_we_are_title')}
@@ -145,7 +145,7 @@ const Index = () => {
               className="font-display text-[32px] md:text-[44px] font-semibold text-center mb-12"
             />
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {upcomingEvents.map((event, index) => (
                 <ClipReveal key={event.id} delay={(index % 3) * 0.1}>
                   <Card className="h-full hover:shadow-lg transition-shadow border-0 bg-card">

@@ -7,11 +7,13 @@ export default {
   content: ["./pages/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}", "./src/**/*.{ts,tsx}"],
   prefix: "",
   theme: {
+    // One frame for the whole site: header, footer and wide sections share the same
+    // 1140px edge. Below 1140px it is full width with the same side padding.
     container: {
       center: true,
-      padding: "2rem",
+      padding: "1rem",
       screens: {
-        "2xl": "1400px",
+        xl: "1140px",
       },
     },
     extend: {

@@ -76,7 +76,7 @@ const Donate = () => {
       {/* Why Support */}
       <section className="py-20 bg-muted/50">
         <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto">
+          <div>
             <RevealText
               as="h2"
               text={t('donate.why_support')}

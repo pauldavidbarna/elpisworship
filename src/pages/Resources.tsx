@@ -102,7 +102,7 @@ const Resources = () => {
       {/* Tabs */}
       <section className="py-20">
         <div className="container mx-auto px-4">
-          <Tabs value={activeTab} onValueChange={(tab) => { setActiveTab(tab); trackEvent('tab_view', { tab_name: tab, page: 'resources' }); }} className="max-w-5xl mx-auto">
+          <Tabs value={activeTab} onValueChange={(tab) => { setActiveTab(tab); trackEvent('tab_view', { tab_name: tab, page: 'resources' }); }}>
             <TabsList className="grid grid-cols-3 w-full mb-8">
               <TabsTrigger value="photos" className="flex items-center gap-2">
                 <Image className="h-4 w-4" />

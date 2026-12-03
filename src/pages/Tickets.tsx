@@ -177,7 +177,7 @@ const Tickets = () => {
       {/* Hero */}
       <section className="pt-12 pb-16 md:pt-20 md:pb-24 hero-gradient text-white">
         <div className="container mx-auto px-4">
-          <div className="grid md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] gap-10 md:gap-14 items-center max-w-5xl mx-auto">
+          <div className="grid md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] gap-10 md:gap-14 items-center">
             {ticketEvent.posterPath && (
               <motion.img
                 src={ticketEvent.posterPath}
@@ -219,7 +219,7 @@ const Tickets = () => {
 
       {/* Form */}
       <section className="py-16 md:py-20">
-        <div className="container mx-auto px-4 max-w-xl">
+        <div className="container mx-auto px-4 max-w-2xl">
           <Card className="border-0 shadow-xl">
             <CardContent className="p-6 md:p-8">
               {stats?.enabled && stats.capacity != null && stats.remaining != null && (

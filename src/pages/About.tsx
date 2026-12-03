@@ -66,7 +66,7 @@ const About = () => {
       {/* Who We Are */}
       <section className="py-20">
         <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto">
+          <div className="max-w-3xl mx-auto">
             <RevealText
               as="h2"
               text={t('about.who_we_are')}
@@ -86,7 +86,7 @@ const About = () => {
       {/* Our Name */}
       <section className="py-20 bg-muted/50">
         <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto text-center">
+          <div className="max-w-3xl mx-auto text-center">
             <RevealText
               as="h2"
               text={t('about.our_name')}
@@ -119,7 +119,7 @@ const About = () => {
               text={t('about.our_mission')}
               className="font-display text-[32px] md:text-[44px] font-semibold mb-12 text-center"
             />
-            <div className="max-w-4xl mx-auto border-t border-border">
+            <div className="max-w-3xl mx-auto border-t border-border">
               {missionItems.map((item, index) => (
                 <ClipReveal key={item.title} delay={index * 0.1}>
                   <div className="grid grid-cols-1 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-2 md:gap-10 py-8 border-b border-border">
@@ -147,7 +147,7 @@ const About = () => {
               text={t('about.meet_the_team')}
               className="font-display text-[32px] md:text-[44px] font-semibold mb-12 text-center"
             />
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 max-w-5xl mx-auto">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
               {shuffledTeam.map((member, index) => (
                 <ClipReveal key={member.id} delay={(index % 4) * 0.08} className="group">
                   <Card className="overflow-hidden border-0 shadow-md hover:shadow-xl transition duration-300">
