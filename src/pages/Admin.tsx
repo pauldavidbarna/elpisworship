@@ -1343,12 +1343,13 @@ function MobileNav({ items, active, onSelect, onSignOut }: {
   const activeItem = items.find((i) => i.value === active);
   const choose = (tab: string) => { onSelect(tab); setOpen(false); };
 
-  const tabClass = (on: boolean) => cn('flex flex-1 flex-col items-center gap-1 py-2 text-[11px] font-medium transition-colors', on ? 'text-foreground' : 'text-muted-foreground');
-  const pill = (on: boolean) => cn('flex h-8 w-14 items-center justify-center rounded-full transition-colors', on && 'bg-primary text-primary-foreground');
+  const tabClass = (on: boolean) => cn('flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-full py-1.5 text-[11px] font-medium transition-colors', on ? 'text-foreground' : 'text-muted-foreground');
+  const pill = (on: boolean) => cn('flex h-8 w-12 items-center justify-center rounded-full transition-colors', on && 'bg-primary text-primary-foreground');
 
   return (
     <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
-      <nav aria-label="Admin sections" className="fixed inset-x-0 bottom-0 z-40 flex border-t border-border bg-background/95 px-1 pb-[env(safe-area-inset-bottom,0px)] backdrop-blur md:hidden">
+      {/* Floating, inset from the edges and lifted off the bottom, so the end tabs clear a phone's rounded corners */}
+      <nav aria-label="Admin sections" className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] z-40 flex rounded-full border border-border bg-background/95 p-1.5 shadow-lg backdrop-blur md:hidden">
         {primary.map(({ value, label, icon: Icon }) => (
           <button key={value} type="button" onClick={() => onSelect(value)} aria-current={active === value ? 'page' : undefined} className={tabClass(active === value)}>
             <span className={pill(active === value)}><Icon className="h-5 w-5" /></span>
@@ -1561,7 +1562,7 @@ const Admin = () => {
         <MobileNav items={navItems} active={activeTab} onSelect={setActiveTab} onSignOut={logout} />
 
         {/* Content */}
-        <main className="min-w-0 flex-1 px-4 py-8 pb-28 md:px-10 md:py-10 md:pb-12">
+        <main className="min-w-0 flex-1 px-4 py-8 pb-32 md:px-10 md:py-10 md:pb-12">
           <div className="mx-auto max-w-4xl">
             {renderContent()}
           </div>
