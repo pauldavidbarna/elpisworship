@@ -14,6 +14,26 @@ import JsonLd from "@/components/JsonLd";
 import { prefetchApi } from "@/lib/apiCache";
 import { SmoothScroll, useLenis } from "@/components/motion";
 
+// The admin and the door check-in install as their own apps, separate from the public
+// site: on their pages the manifest (and the iOS home-screen title) point at them, so
+// "Add to Home Screen" there gives an app that opens straight into the admin or the scanner.
+const APPS = [
+  { prefix: '/admin/check-in', manifest: '/manifest-checkin.webmanifest', title: 'Check-in' },
+  { prefix: '/admin', manifest: '/manifest-admin.webmanifest', title: 'Elpis Admin' },
+  { prefix: '/', manifest: '/manifest.webmanifest', title: 'Elpis Worship' },
+];
+
+function AppManifest() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const app = APPS.find((a) => pathname.startsWith(a.prefix))!;
+    const link = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
+    if (link && link.getAttribute('href') !== app.manifest) link.setAttribute('href', app.manifest);
+    document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content', app.title);
+  }, [pathname]);
+  return null;
+}
+
 function ScrollToTop() {
   const { pathname } = useLocation();
   const lenis = useLenis();
@@ -141,6 +161,7 @@ const App = () => {
         <MotionConfig reducedMotion="user">
           <SmoothScroll>
             <ScrollToTop />
+            <AppManifest />
             <AnimatedRoutes />
             <CookieBanner />
           </SmoothScroll>
