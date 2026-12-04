@@ -60,10 +60,12 @@ export function extractToken(input: string): string {
 
 const ADMIN_SESSION_MS = 16 * 60 * 60 * 1000;
 
+// Either password signs in: ADMIN_PASSWORD (added because the door password can't be
+// edited without Vercel 2FA) or TICKETS_DOOR_PASSWORD. Both are compared in constant time.
 export function checkAdminPassword(password: string): boolean {
-  const expected = process.env.TICKETS_DOOR_PASSWORD;
-  if (!expected) return false;
-  return safeEqual(hmac(`pw:${password}`), hmac(`pw:${expected}`));
+  const candidates = [process.env.ADMIN_PASSWORD, process.env.TICKETS_DOOR_PASSWORD].filter((p): p is string => !!p && p.length >= 8);
+  const given = hmac(`pw:${password}`);
+  return candidates.reduce((ok, expected) => safeEqual(given, hmac(`pw:${expected}`)) || ok, false);
 }
 
 export function createAdminSession(name: string): string {
