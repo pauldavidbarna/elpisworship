@@ -21,9 +21,12 @@ function Scanner({ onScan, paused }: { onScan: (text: string) => void; paused: b
   const onScanRef = useRef(onScan);
   onScanRef.current = onScan;
   const [cameraError, setCameraError] = useState('');
+  // The video stays hidden until frames arrive, so the square frame shows only the final picture.
+  const [live, setLive] = useState(false);
 
   useEffect(() => {
     if (paused) return;
+    setLive(false);
     let controls: IScannerControls | undefined;
     let stopped = false;
     (async () => {
@@ -31,7 +34,8 @@ function Scanner({ onScan, paused }: { onScan: (text: string) => void; paused: b
         const { BrowserQRCodeReader } = await import('@zxing/browser');
         const reader = new BrowserQRCodeReader(undefined, { delayBetweenScanAttempts: 150 });
         const c = await reader.decodeFromConstraints(
-          { video: { facingMode: { ideal: 'environment' } }, audio: false },
+          // Ask for a square picture where the camera supports it; object-cover crops the rest.
+          { video: { facingMode: { ideal: 'environment' }, aspectRatio: { ideal: 1 }, width: { ideal: 1080 }, height: { ideal: 1080 } }, audio: false },
           videoRef.current!,
           (result) => {
             if (result && !stopped) {
@@ -57,7 +61,19 @@ function Scanner({ onScan, paused }: { onScan: (text: string) => void; paused: b
 
   return (
     <div className="relative aspect-square w-full max-w-md mx-auto rounded-2xl overflow-hidden bg-black">
-      <video ref={videoRef} className="w-full h-full object-cover" muted playsInline />
+      {/* Absolutely placed: the video can never change the frame's size while the camera starts */}
+      <video
+        ref={videoRef}
+        className={cn('absolute inset-0 h-full w-full object-cover transition-opacity duration-200', live ? 'opacity-100' : 'opacity-0')}
+        muted
+        playsInline
+        onPlaying={() => setLive(true)}
+      />
+      {!live && !cameraError && (
+        <div className="absolute inset-0 flex items-center justify-center text-white/70">
+          <Camera className="h-10 w-10 animate-pulse motion-reduce:animate-none" aria-hidden="true" />
+        </div>
+      )}
       <div className="absolute inset-[15%] border-4 border-white/70 rounded-2xl pointer-events-none" />
       {cameraError && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center text-white bg-black/80">

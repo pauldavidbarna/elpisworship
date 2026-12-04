@@ -1588,7 +1588,8 @@ const Admin = () => {
 
         {/* Content */}
         <main className="min-w-0 flex-1 px-4 py-8 pb-32 md:px-10 md:py-10 md:pb-12">
-          <div className="mx-auto max-w-4xl">
+          {/* Keyed by section: each one settles in with a short fade and rise instead of popping in */}
+          <div key={activeTab} className="mx-auto max-w-4xl animate-in fade-in-0 slide-in-from-bottom-2 duration-200 ease-out motion-reduce:animate-none">
             {renderContent()}
           </div>
         </main>
