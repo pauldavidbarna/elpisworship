@@ -1,7 +1,8 @@
 import { Fragment, useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import * as DialogPrimitive from '@radix-ui/react-dialog';
 import logo144 from '@/assets/logo-144.png';
-import { Image, Calendar, Clock, MapPin, Megaphone, LogOut, Plus, Pencil, Trash2, X, Upload, Users, LayoutTemplate, LayoutDashboard, Music, BarChart2, Link2, Check, Ticket, ChevronLeft, ChevronRight, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { Image, Calendar, Clock, MapPin, Megaphone, LogOut, Plus, Pencil, Trash2, X, Upload, Users, LayoutTemplate, LayoutDashboard, Music, BarChart2, Link2, Check, Ticket, ChevronLeft, ChevronRight, ArrowRight, ArrowUpRight, LayoutGrid, ScanLine } from 'lucide-react';
 import TicketsAdmin from '@/components/tickets/TicketsAdmin';
 import { uploadPdf, deletePdf } from '@/lib/pdfStorage';
 import { uploadPhoto, deletePhoto } from '@/lib/photoStorage';
@@ -1332,6 +1333,85 @@ function AnalyticsAdmin() {
 
 // ── Main Admin ─────────────────────────────────────────────────────────────
 
+// ── Mobile navigation ─────────────────────────────────────────────────────
+// A tab bar like a phone app: four fixed sections and "More", which opens a bottom
+// sheet with every section, the door check-in and the way out. Nothing scrolls sideways.
+const MOBILE_PRIMARY = ['dashboard', 'events', 'tickets', 'photos'];
+
+type NavItem = { value: string; label: string; icon: React.ComponentType<{ className?: string }> };
+
+function MobileNav({ items, active, onSelect, onSignOut }: {
+  items: NavItem[];
+  active: string;
+  onSelect: (tab: string) => void;
+  onSignOut: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const primary = MOBILE_PRIMARY.map((v) => items.find((i) => i.value === v)!).filter(Boolean);
+  const inMore = !MOBILE_PRIMARY.includes(active);
+  const activeItem = items.find((i) => i.value === active);
+  const choose = (tab: string) => { onSelect(tab); setOpen(false); };
+
+  const tabClass = (on: boolean) => cn('flex flex-1 flex-col items-center gap-1 py-2 text-[11px] font-medium transition-colors', on ? 'text-foreground' : 'text-muted-foreground');
+  const pill = (on: boolean) => cn('flex h-8 w-14 items-center justify-center rounded-full transition-colors', on && 'bg-primary text-primary-foreground');
+
+  return (
+    <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
+      <nav aria-label="Admin sections" className="fixed inset-x-0 bottom-0 z-40 flex border-t border-border bg-background/95 px-1 pb-[env(safe-area-inset-bottom,0px)] backdrop-blur md:hidden">
+        {primary.map(({ value, label, icon: Icon }) => (
+          <button key={value} type="button" onClick={() => onSelect(value)} aria-current={active === value ? 'page' : undefined} className={tabClass(active === value)}>
+            <span className={pill(active === value)}><Icon className="h-5 w-5" /></span>
+            {label}
+          </button>
+        ))}
+        <DialogPrimitive.Trigger asChild>
+          <button type="button" className={tabClass(inMore)} aria-current={inMore ? 'page' : undefined}>
+            <span className={pill(inMore)}>
+              {inMore && activeItem ? <activeItem.icon className="h-5 w-5" /> : <LayoutGrid className="h-5 w-5" />}
+            </span>
+            {inMore && activeItem ? activeItem.label : 'More'}
+          </button>
+        </DialogPrimitive.Trigger>
+      </nav>
+
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 motion-reduce:animate-none md:hidden" />
+        <DialogPrimitive.Content
+          className="fixed inset-x-0 bottom-0 z-50 rounded-t-[28px] border-t border-border bg-background px-4 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] duration-200 data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom motion-reduce:animate-none md:hidden"
+        >
+          <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-muted" aria-hidden="true" />
+          <DialogPrimitive.Title className="px-1 font-display text-2xl font-bold tracking-tight">All sections</DialogPrimitive.Title>
+          <DialogPrimitive.Description className="sr-only">Choose a section of the admin to open.</DialogPrimitive.Description>
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            {items.map(({ value, label, icon: Icon }) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => choose(value)}
+                aria-current={active === value ? 'page' : undefined}
+                className={cn(
+                  'flex flex-col items-center gap-2 rounded-2xl border px-2 py-4 text-sm font-medium transition-[background-color,border-color,transform] duration-150 active:scale-[0.97]',
+                  active === value ? 'border-primary bg-primary/10' : 'border-border hover:bg-muted',
+                )}
+              >
+                <Icon className="h-5 w-5 text-primary-ink" />
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <Button asChild variant="outline"><a href="/admin/check-in"><ScanLine className="h-4 w-4" aria-hidden="true" /> Check-in</a></Button>
+            <Button asChild variant="outline"><a href="/" target="_blank" rel="noopener noreferrer">View site <ArrowUpRight className="h-4 w-4" aria-hidden="true" /></a></Button>
+          </div>
+          <Button variant="ghost" className="mt-2 w-full text-muted-foreground" onClick={() => { setOpen(false); onSignOut(); }}>
+            <LogOut className="h-4 w-4" aria-hidden="true" /> Sign out
+          </Button>
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
+  );
+}
+
 const Admin = () => {
   const [authed, setAuthed] = useState(() => sessionStorage.getItem(AUTH_KEY) === '1');
   const [password, setPassword] = useState('');
@@ -1459,7 +1539,7 @@ const Admin = () => {
             <span className="block text-xs text-muted-foreground">Admin</span>
           </span>
         </a>
-        <Button variant="outline" size="sm" onClick={logout}>
+        <Button variant="outline" size="sm" onClick={logout} className="hidden md:inline-flex">
           <LogOut className="h-4 w-4" aria-hidden="true" /> Sign out
         </Button>
       </header>
@@ -1486,26 +1566,8 @@ const Admin = () => {
           ))}
         </nav>
 
-        {/* Bottom bar, mobile: scrolls sideways, clears the home indicator */}
-        <nav aria-label="Admin sections" className="fixed inset-x-0 bottom-0 z-40 flex overflow-x-auto border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom,0px)] backdrop-blur md:hidden">
-          {navItems.map(({ value, label, icon: Icon }) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => setActiveTab(value)}
-              aria-current={activeTab === value ? 'page' : undefined}
-              className={cn(
-                'flex shrink-0 flex-col items-center gap-1 px-4 py-2.5 text-xs font-medium transition-colors',
-                activeTab === value ? 'text-foreground' : 'text-muted-foreground',
-              )}
-            >
-              <span className={cn('flex h-8 w-12 items-center justify-center rounded-full transition-colors', activeTab === value && 'bg-primary text-primary-foreground')}>
-                <Icon className="h-5 w-5" aria-hidden="true" />
-              </span>
-              {label}
-            </button>
-          ))}
-        </nav>
+        {/* Mobile: the four sections used most, plus "More" for the rest */}
+        <MobileNav items={navItems} active={activeTab} onSelect={setActiveTab} onSignOut={logout} />
 
         {/* Content */}
         <main className="min-w-0 flex-1 px-4 py-8 pb-28 md:px-10 md:py-10 md:pb-12">

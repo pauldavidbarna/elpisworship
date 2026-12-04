@@ -208,7 +208,7 @@ const CheckIn = () => {
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-10 bg-background/95 backdrop-blur border-b px-4 py-3 flex items-center justify-between gap-3">
-        <Button asChild variant="ghost" size="icon" aria-label="Back to admin"><Link to="/admin"><ArrowLeft className="h-5 w-5" /></Link></Button>
+        <Button asChild variant="ghost" size="icon" aria-label="Back to admin"><Link to="/admin?tab=tickets"><ArrowLeft className="h-5 w-5" /></Link></Button>
         <div className="text-center min-w-0">
           <p className="font-semibold truncate">{ticketEvent.title.en}</p>
           {stats && <p className="text-sm text-muted-foreground tabular-nums">{stats.checkedIn} / {stats.people} in</p>}
