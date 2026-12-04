@@ -1354,13 +1354,13 @@ function MobileNav({ items, active, onSelect, onSignOut }: {
   const activeItem = items.find((i) => i.value === active);
   const choose = (tab: string) => { onSelect(tab); setOpen(false); };
 
-  const tabClass = (on: boolean) => cn('flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-full py-1.5 text-[11px] font-medium transition-colors', on ? 'text-foreground' : 'text-muted-foreground');
-  const pill = (on: boolean) => cn('flex h-8 w-12 items-center justify-center rounded-full transition-colors', on && 'bg-primary text-primary-foreground');
+  const tabClass = (on: boolean) => cn('flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-full py-1 text-[10px] font-medium transition-colors', on ? 'text-foreground' : 'text-muted-foreground');
+  const pill = (on: boolean) => cn('flex h-7 w-11 items-center justify-center rounded-full transition-colors', on && 'bg-primary text-primary-foreground');
 
   return (
     <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
       {/* Floating, inset from the edges and lifted off the bottom, so the end tabs clear a phone's rounded corners */}
-      <nav aria-label="Admin sections" className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] z-40 flex rounded-full border border-border bg-background/95 p-1.5 shadow-lg backdrop-blur md:hidden">
+      <nav aria-label="Admin sections" className="fixed inset-x-5 bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] z-40 mx-auto flex max-w-[400px] rounded-full border border-border bg-background/95 p-1 shadow-lg backdrop-blur md:hidden">
         {primary.map(({ value, label, icon: Icon }) => (
           <button key={value} type="button" onClick={() => onSelect(value)} aria-current={active === value ? 'page' : undefined} className={tabClass(active === value)}>
             <span className={pill(active === value)}><Icon className="h-5 w-5" /></span>
