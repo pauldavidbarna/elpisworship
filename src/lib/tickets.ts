@@ -26,7 +26,7 @@ export function googleCalendarUrl(session: TicketSession, lang: Lang): string {
     action: 'TEMPLATE',
     text: ticketEvent.title[lang],
     dates: `${stamp(session.startsAt)}/${stamp(session.endsAt)}`,
-    location: venueLine(),
+    location: venueLine(lang),
     details: ticketEvent.subtitle[lang],
     ctz: ticketEvent.timeZone,
   });

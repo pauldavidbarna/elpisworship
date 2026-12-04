@@ -2,14 +2,13 @@ import { ticketEvent, venueLine, type Lang, type TicketSession } from '../../../
 
 const utcStamp = (iso: string) => new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 
-const location = venueLine;
 
 export function googleCalendarUrl(session: TicketSession, lang: Lang, ticketPage: string): string {
   const params = new URLSearchParams({
     action: 'TEMPLATE',
     text: ticketEvent.title[lang],
     dates: `${utcStamp(session.startsAt)}/${utcStamp(session.endsAt)}`,
-    location: location(),
+    location: venueLine(lang),
     details: `${ticketEvent.subtitle[lang]}\n\n${ticketPage}`,
     ctz: ticketEvent.timeZone,
   });
@@ -31,7 +30,7 @@ export function icsFile(session: TicketSession, lang: Lang, code: string, ticket
     `DTSTART:${utcStamp(session.startsAt)}`,
     `DTEND:${utcStamp(session.endsAt)}`,
     `SUMMARY:${icsEscape(ticketEvent.title[lang])}`,
-    `LOCATION:${icsEscape(location())}`,
+    `LOCATION:${icsEscape(venueLine(lang))}`,
     `DESCRIPTION:${icsEscape(`${ticketEvent.subtitle[lang]}\n${ticketPage}`)}`,
     `URL:${ticketPage}`,
     'BEGIN:VALARM',

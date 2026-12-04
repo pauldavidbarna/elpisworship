@@ -104,7 +104,7 @@ export async function ticketPdf(ticket: TicketRow): Promise<Uint8Array> {
   const rows: [string, string][] = [
     [t.date, formatDate(session.startsAt, lang)],
     [t.time, timeRange(session, lang)],
-    [t.venue, venueLine()],
+    [t.venue, venueLine(lang)],
   ];
   for (const [label, value] of rows) {
     page.drawText(caps(label), { x: M, y, size: 7.5, font: bold, color: muted });

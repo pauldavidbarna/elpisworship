@@ -33,7 +33,8 @@ export interface TicketEventConfig {
   timeZone: string;
   venue: {
     name: string;
-    address: string;
+    /** Street address per language; Greek on the Greek site, transliterated on the English one. */
+    address: Localized;
     /** Short hint for finding the entrance, e.g. 'Next to the metro exit'. Optional. */
     landmark: Localized | null;
     mapsUrl: string;
@@ -67,7 +68,7 @@ export const ticketEvent: TicketEventConfig = {
   timeZone: 'Europe/Athens',
   venue: {
     name: '',
-    address: 'Λασκαρίδου 112, Καλλιθέα',
+    address: { gr: 'Λασκαρίδου 112, Καλλιθέα', en: 'Laskaridou 112, Kallithea' },
     landmark: null, // e.g. { en: 'Entrance from the side street', gr: 'Είσοδος από τον πλαϊνό δρόμο' }
     mapsUrl: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Λασκαρίδου 112, Καλλιθέα'),
   },
@@ -87,7 +88,7 @@ export const sessionFor = (slug: string | null | undefined): TicketSession =>
 export const isSessionSlug = (slug: unknown): slug is string =>
   typeof slug === 'string' && ticketEvent.sessions.some((s) => s.slug === slug);
 
-/** "Venue name, address", skipping an empty name. */
-export const venueLine = (): string => [ticketEvent.venue.name, ticketEvent.venue.address].filter(Boolean).join(', ');
+/** "Venue name, address" in the reader's language, skipping an empty name. */
+export const venueLine = (lang: Lang): string => [ticketEvent.venue.name, ticketEvent.venue.address[lang]].filter(Boolean).join(', ');
 
 export const SITE_URL = 'https://elpisworship.com';

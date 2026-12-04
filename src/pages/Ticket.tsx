@@ -78,7 +78,7 @@ const Ticket = () => {
   const details = [
     { label: t('tickets.date'), value: formatEventDate(session.startsAt, lang) },
     { label: t('tickets.time'), value: sessionTime(session, lang) },
-    { label: t('tickets.venue'), value: venueLine(), extra: ticketEvent.venue.landmark?.[lang] },
+    { label: t('tickets.venue'), value: venueLine(lang), extra: ticketEvent.venue.landmark?.[lang] },
   ];
 
   return (

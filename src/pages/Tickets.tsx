@@ -160,7 +160,7 @@ const Tickets = () => {
   const details = [
     { icon: Calendar, label: t('tickets.date'), value: [formatEventDate(sessions[0].startsAt, lang)] },
     { icon: Clock, label: t(sessions.length > 1 ? 'tickets.times' : 'tickets.time'), value: sessions.map((x) => sessionTime(x, lang)) },
-    { icon: MapPin, label: t('tickets.venue'), value: [venueLine()], extra: ticketEvent.venue.landmark?.[lang] },
+    { icon: MapPin, label: t('tickets.venue'), value: [venueLine(lang)], extra: ticketEvent.venue.landmark?.[lang] },
   ];
 
   // ?preview shows the full page while it's still hidden; the API keeps refusing sign-ups.

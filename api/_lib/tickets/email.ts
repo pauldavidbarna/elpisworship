@@ -55,7 +55,7 @@ ${poster ? `<tr><td><img src="${esc(poster)}" width="520" alt="${esc(ticketEvent
     <tr><td style="padding:18px 22px 6px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">
       ${detail(t.date, formatDate(session.startsAt, lang))}
       ${detail(t.time, timeRange(session, lang))}
-      ${detail(t.venue, venueLine(), landmark ? `<div style="font-size:13px;color:${MUTED};margin-top:2px">${esc(landmark)}</div>` : '')}
+      ${detail(t.venue, venueLine(lang), landmark ? `<div style="font-size:13px;color:${MUTED};margin-top:2px">${esc(landmark)}</div>` : '')}
     </table></td></tr>
   </table>
 </td></tr>
@@ -92,7 +92,7 @@ export function ticketEmailText(ticket: TicketRow, kind: 'confirmation' | 'remin
     t.admits(ticket.guests),
     `${t.date}: ${formatDate(session.startsAt, lang)}`,
     `${t.time}: ${timeRange(session, lang)}`,
-    `${t.venue}: ${venueLine()}`,
+    `${t.venue}: ${venueLine(lang)}`,
     `${t.code}: ${ticket.code}`,
     '',
     `${t.viewTicket}: ${page}`,
