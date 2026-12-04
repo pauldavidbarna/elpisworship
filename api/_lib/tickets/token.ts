@@ -59,7 +59,8 @@ export function extractToken(input: string): string {
 // Stateless: the token carries who signed in and when it expires, signed with the
 // same secret. Every admin endpoint verifies it server-side.
 
-const ADMIN_SESSION_MS = 16 * 60 * 60 * 1000;
+// 30 days: the admin and door phones stay signed in across app restarts. Sign out ends it on that device.
+const ADMIN_SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 
 // TEMPORARY: the old site-admin password also opens tickets and check-in, but only while
 // sign-ups are closed (no ticket holders' data yet). It stops working by itself the moment

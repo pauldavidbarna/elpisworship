@@ -1,9 +1,9 @@
 import { useCallback, useState } from 'react';
 import { sessionFor, ticketEvent } from '@/config/ticketEvent';
 
-// Tickets have their own admin session, signed by the server, because the main admin
-// password lives in the browser bundle. The token is kept for the session's 16 h so a
-// door phone doesn't have to sign in again mid-event.
+// Tickets have their own admin session, signed by the server. The admin sign-in also
+// fetches it, so one password opens both. It lasts 30 days on that device, so the app
+// and the door phones don't ask again every time they're opened.
 const TOKEN_KEY = 'elpis_tickets_admin';
 
 export interface AdminTicket {

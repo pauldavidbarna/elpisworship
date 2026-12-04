@@ -5,6 +5,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 import logo144 from '@/assets/logo-144.png';
 import { Image, Calendar, Clock, MapPin, Megaphone, LogOut, Plus, Pencil, Trash2, X, Upload, Users, LayoutTemplate, LayoutDashboard, Music, BarChart2, Link2, Check, Ticket, ChevronLeft, ChevronRight, ArrowRight, ArrowUpRight, LayoutGrid, ScanLine } from 'lucide-react';
 import TicketsAdmin from '@/components/tickets/TicketsAdmin';
+import { useTicketsAdmin } from '@/lib/ticketsAdmin';
 import { uploadPdf, deletePdf } from '@/lib/pdfStorage';
 import { uploadPhoto, deletePhoto } from '@/lib/photoStorage';
 import { scheduleSave, getAnalyticsEvents, type AnalyticsEvent } from '@/lib/supabase';
@@ -31,6 +32,16 @@ import {
 
 const ADMIN_PASSWORD = 'elpis2024';
 const AUTH_KEY = 'elpis_admin_auth';
+// Stay signed in on this device for 30 days, also after the app or browser is closed.
+const AUTH_MS = 30 * 24 * 60 * 60 * 1000;
+
+function readAdminAuth(): boolean {
+  try {
+    return Number(localStorage.getItem(AUTH_KEY)) > Date.now();
+  } catch {
+    return false;
+  }
+}
 
 // ── Photos Admin ───────────────────────────────────────────────────────────
 
@@ -1405,7 +1416,9 @@ function MobileNav({ items, active, onSelect, onSignOut }: {
 }
 
 const Admin = () => {
-  const [authed, setAuthed] = useState(() => sessionStorage.getItem(AUTH_KEY) === '1');
+  const [authed, setAuthed] = useState(readAdminAuth);
+  const { login: signInTickets, logout: signOutTickets } = useTicketsAdmin();
+  const [signingIn, setSigningIn] = useState(false);
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [data, setData] = useState<ResourcesData>(getResourcesData);
@@ -1447,18 +1460,30 @@ const Admin = () => {
     return () => window.removeEventListener(RESOURCES_UPDATED_EVENT, refresh);
   }, []);
 
-  const login = () => {
-    if (password === ADMIN_PASSWORD) {
-      sessionStorage.setItem(AUTH_KEY, '1');
+  // One sign-in for everything: the same password also gets the server-signed session for
+  // Tickets and the door check-in, so they don't ask again.
+  const login = async () => {
+    if (!password || signingIn) return;
+    setSigningIn(true);
+    setError('');
+    let ticketsOk = false;
+    try {
+      await signInTickets('admin', password);
+      ticketsOk = true;
+    } catch { /* wrong for tickets, or tickets closed to this password: the site admin may still open */ }
+    setSigningIn(false);
+    if (password === ADMIN_PASSWORD || ticketsOk) {
+      try { localStorage.setItem(AUTH_KEY, String(Date.now() + AUTH_MS)); } catch { /* this visit only */ }
       setAuthed(true);
-      setError('');
+      setPassword('');
     } else {
       setError('Incorrect password');
     }
   };
 
   const logout = () => {
-    sessionStorage.removeItem(AUTH_KEY);
+    try { localStorage.removeItem(AUTH_KEY); sessionStorage.removeItem(AUTH_KEY); } catch { /* ignore */ }
+    signOutTickets();
     setAuthed(false);
     setPassword('');
   };
@@ -1483,7 +1508,7 @@ const Admin = () => {
               />
             </div>
             {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
-            <Button type="submit" size="lg" className="w-full">Sign in</Button>
+            <Button type="submit" size="lg" className="w-full" disabled={signingIn || !password}>{signingIn ? 'Signing in…' : 'Sign in'}</Button>
           </form>
           <a href="/" className="mt-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
             <ChevronLeft className="h-4 w-4" aria-hidden="true" /> Back to the site
