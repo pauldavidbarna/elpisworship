@@ -20,7 +20,16 @@ function AppManifest() {
   const { pathname, search } = useLocation();
   useEffect(() => {
     const title = pathname.startsWith('/admin/check-in') ? 'Check-in' : pathname.startsWith('/admin') ? 'Elpis Admin' : 'Elpis Worship';
-    document.querySelector('link[rel="manifest"]')?.setAttribute('href', `/api/manifest?path=${encodeURIComponent(pathname + search)}`);
+    const href = `/api/manifest?path=${encodeURIComponent(pathname + search)}`;
+    const old = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
+    if (old?.getAttribute('href') !== href) {
+      // A fresh element, not a changed href, so browsers that cache the first manifest re-read it.
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = href;
+      old?.remove();
+      document.head.appendChild(link);
+    }
     document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content', title);
   }, [pathname, search]);
   return null;

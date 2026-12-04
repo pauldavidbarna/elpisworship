@@ -29,15 +29,21 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
   const pathname = path.split(/[?#]/)[0];
   const app = APPS.find((a) => a.prefix === '/' || pathname === a.prefix || pathname.startsWith(`${a.prefix}/`))!;
   const startUrl = path.startsWith(app.scope) ? path : app.id;
+  // iOS keeps the manifest of the first page opened in the tab, so after moving around the
+  // site its start_url would point at that first page. Without a start_url, Safari saves the
+  // page you're actually on, which is what we want. Chrome needs one to allow installing.
+  const ua = String(req.headers['user-agent'] ?? '');
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && /Mobile/.test(ua)); // iPadOS reports a Mac
 
   res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.setHeader('Vary', 'User-Agent');
   return res.json({
     name: app.name,
     short_name: app.short,
     description: app.description,
     id: app.id,
-    start_url: startUrl,
+    ...(ios ? {} : { start_url: startUrl }),
     scope: app.scope,
     display: 'standalone',
     orientation: 'portrait',

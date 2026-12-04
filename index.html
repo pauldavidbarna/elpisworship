@@ -21,7 +21,6 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/jpeg" href="/favicon.jpg" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8f9fa" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d0d0d" />
     <meta name="color-scheme" content="light dark" />
@@ -30,11 +29,16 @@
     <meta name="apple-mobile-web-app-title" content="Elpis Worship" />
     <script>
       // The home-screen shortcut opens the page it was saved on; admin and door check-in are their own apps.
+      // The manifest link is only ever created here, for this exact page: iOS keeps the first manifest
+      // it sees, so a static one in the HTML would win and always open the home page.
       (function () {
         var p = location.pathname, t = 'Elpis Worship';
         if (p.indexOf('/admin/check-in') === 0) t = 'Check-in';
         else if (p.indexOf('/admin') === 0) t = 'Elpis Admin';
-        document.querySelector('link[rel="manifest"]').setAttribute('href', '/api/manifest?path=' + encodeURIComponent(p + location.search));
+        var l = document.createElement('link');
+        l.rel = 'manifest';
+        l.href = '/api/manifest?path=' + encodeURIComponent(p + location.search);
+        document.head.appendChild(l);
         document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute('content', t);
       })();
     </script>
