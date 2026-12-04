@@ -1,5 +1,6 @@
 import { Fragment, useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { shortVideoTitle } from '@/lib/videos';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import logo144 from '@/assets/logo-144.png';
 import { Image, Calendar, Clock, MapPin, Megaphone, LogOut, Plus, Pencil, Trash2, X, Upload, Users, LayoutTemplate, LayoutDashboard, Music, BarChart2, Link2, Check, Ticket, ChevronLeft, ChevronRight, ArrowRight, ArrowUpRight, LayoutGrid, ScanLine } from 'lucide-react';
@@ -9,12 +10,10 @@ import { uploadPhoto, deletePhoto } from '@/lib/photoStorage';
 import { scheduleSave, getAnalyticsEvents, type AnalyticsEvent } from '@/lib/supabase';
 import { toast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import {
@@ -182,10 +181,10 @@ function PhotosAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Re
       </div>
 
       <Dialog open={open} onOpenChange={(v) => { if (!v) cancel(); else setOpen(v); }}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-2xl">
           <DialogHeader><DialogTitle>{editing ? 'Edit gallery' : 'New gallery'}</DialogTitle></DialogHeader>
-          <div className="space-y-4 py-2">
-            <div className="space-y-1">
+          <div className="space-y-5">
+            <div className="space-y-2">
               <Label>Gallery title</Label>
               <Input value={title} onChange={(e) => setTitle(e.target.value)} />
             </div>
@@ -356,16 +355,16 @@ function EventsAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Re
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader><DialogTitle>{editing ? 'Edit event' : 'New event'}</DialogTitle></DialogHeader>
-          <div className="space-y-4 py-2">
-            <div className="space-y-1">
+          <div className="space-y-5">
+            <div className="space-y-2">
               <Label>Title</Label>
               <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
             </div>
-            <div className="space-y-1">
+            <div className="space-y-2">
               <Label>Date</Label>
               <Input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
             </div>
-            <div className="space-y-1">
+            <div className="space-y-2">
               <Label>Time slots</Label>
               <div className="space-y-2">
                 {form.times.map((t, i) => (
@@ -391,19 +390,19 @@ function EventsAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Re
                 </Button>
               </div>
             </div>
-            <div className="space-y-1">
+            <div className="space-y-2">
               <Label>Location name</Label>
               <Input value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} placeholder="e.g. Εκκλησία Καλλιθέας" />
             </div>
-            <div className="space-y-1">
+            <div className="space-y-2">
               <Label>Google Maps URL <span className="text-muted-foreground text-xs">(optional)</span></Label>
               <Input value={form.locationUrl} onChange={(e) => setForm({ ...form, locationUrl: e.target.value })} placeholder="https://maps.google.com/..." />
             </div>
-            <div className="space-y-1">
+            <div className="space-y-2">
               <Label>Eventbrite / Ticket URL <span className="text-muted-foreground text-xs">(optional)</span></Label>
               <Input value={form.ticketUrl} onChange={(e) => setForm({ ...form, ticketUrl: e.target.value })} placeholder="https://www.eventbrite.com/e/..." />
             </div>
-            <div className="space-y-1">
+            <div className="space-y-2">
               <Label>Type</Label>
               <Select value={form.type} onValueChange={(v) => setForm({ ...form, type: v as 'upcoming' | 'past' })}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
@@ -513,42 +512,42 @@ function AnnouncementsAdmin({ data, onChange }: { data: ResourcesData; onChange:
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader><DialogTitle>{editing ? 'Edit announcement' : 'New announcement'}</DialogTitle></DialogHeader>
-          <div className="space-y-4 py-2">
-            <div className="space-y-1">
+          <div className="space-y-5">
+            <div className="space-y-2">
               <Label>Title</Label>
               <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
             </div>
-            <div className="space-y-1">
+            <div className="space-y-2">
               <Label>Date</Label>
               <Input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
             </div>
-            <div className="space-y-1">
+            <div className="space-y-2">
               <Label>Content</Label>
               <Textarea rows={4} value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} />
             </div>
-            <div className="space-y-1">
+            <div className="space-y-2">
               <Label>Link <span className="text-muted-foreground font-normal">(optional)</span></Label>
               <Input value={form.link} onChange={(e) => setForm({ ...form, link: e.target.value })} placeholder="https://..." />
             </div>
-            <div className="space-y-1">
-              <Label>Image (optional)</Label>
-              <div
-                className="border-2 border-dashed rounded-2xl p-4 text-center cursor-pointer hover:border-primary transition-colors"
-                onClick={() => fileRef.current?.click()}
-              >
-                {form.image
-                  ? <img src={form.image} className="max-h-40 mx-auto rounded-xl object-cover" />
-                  : (
-                    <>
-                      <Upload className="h-6 w-6 mx-auto mb-1 text-muted-foreground" />
-                      <p className="text-sm text-muted-foreground">{uploading ? 'Processing...' : 'Click to add an image'}</p>
-                    </>
-                  )
-                }
-              </div>
-              {form.image && (
-                <button type="button" className="text-xs text-destructive underline mt-1" onClick={() => setForm((f) => ({ ...f, image: '' }))}>
-                  Remove image
+            <div className="space-y-2">
+              <Label>Image <span className="font-normal text-muted-foreground">(optional)</span></Label>
+              {/* 16:9, the same frame the announcement gets on the site */}
+              {form.image ? (
+                <div className="relative aspect-video overflow-hidden rounded-2xl bg-muted">
+                  <img src={form.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                  <div className="absolute right-2.5 top-2.5 flex gap-2">
+                    <OverlayButton label="Change image" onClick={() => fileRef.current?.click()}><Upload className="h-4 w-4" /></OverlayButton>
+                    <OverlayButton label="Remove image" danger onClick={() => setForm((f) => ({ ...f, image: '' }))}><Trash2 className="h-4 w-4" /></OverlayButton>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  className="flex aspect-video w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed text-muted-foreground transition-colors hover:border-primary"
+                  onClick={() => fileRef.current?.click()}
+                >
+                  <Upload className="mb-2 h-6 w-6" aria-hidden="true" />
+                  <span className="text-sm">{uploading ? 'Processing…' : 'Add an image (16:9 works best)'}</span>
                 </button>
               )}
               <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleFile(e.target.files)} />
@@ -683,14 +682,15 @@ function TeamAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Reso
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader><DialogTitle>{editing ? 'Edit member' : 'New member'}</DialogTitle></DialogHeader>
-          <div className="space-y-4 py-2">
+          <div className="space-y-5">
             {/* Photo upload + reposition */}
             <div className="space-y-2">
               <Label>Profile photo</Label>
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-5">
                 <div className="relative shrink-0">
+                  {/* Same 4:5 frame as the team cards here and on the About page, so the framing you set is the one people see */}
                   <div
-                    className={`w-24 h-24 rounded-full overflow-hidden bg-muted flex items-center justify-center border-2 border-dashed ${form.image ? 'cursor-grab active:cursor-grabbing border-primary/40' : 'cursor-pointer hover:border-primary'} transition-colors select-none`}
+                    className={`w-32 aspect-[4/5] rounded-2xl overflow-hidden bg-muted flex items-center justify-center touch-none ${form.image ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer border-2 border-dashed hover:border-primary'} transition-colors select-none`}
                     onClick={() => !form.image && fileRef.current?.click()}
                     onMouseDown={onDragStart}
                     onTouchStart={onDragStart}
@@ -706,38 +706,34 @@ function TeamAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Reso
                     }
                   </div>
                 </div>
-                <div className="text-sm text-muted-foreground space-y-1">
-                  <button
-                    type="button"
-                    className="block text-xs underline hover:text-foreground transition-colors"
-                    onClick={() => fileRef.current?.click()}
-                  >
-                    {form.image ? 'Change photo' : 'Upload photo'}
-                  </button>
-                  {form.image && <p className="text-xs">Drag the photo to adjust position</p>}
-                  {uploading && <p className="text-primary-ink text-xs">Processing...</p>}
+                <div className="space-y-2 text-sm text-muted-foreground">
+                  <Button type="button" variant="outline" size="sm" onClick={() => fileRef.current?.click()} disabled={uploading}>
+                    <Upload className="h-4 w-4" aria-hidden="true" /> {form.image ? 'Change photo' : 'Upload photo'}
+                  </Button>
+                  {form.image && <p>Drag the photo to choose what shows in the frame.</p>}
+                  {uploading && <p className="text-primary-ink">Processing…</p>}
                 </div>
                 <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleFile(e.target.files)} />
               </div>
             </div>
 
-            <div className="space-y-1">
-              <Label>Nume</Label>
-              <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="ex: Andrei Pop" />
+            <div className="space-y-2">
+              <Label>Name</Label>
+              <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Maria" />
             </div>
-            <div className="space-y-1">
+            <div className="space-y-2">
               <Label>Instrument / Role</Label>
               <Input value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} placeholder="e.g. Guitar & Vocals" />
             </div>
-            <div className="space-y-1">
-              <Label>Descriere</Label>
+            <div className="space-y-2">
+              <Label>Description <span className="font-normal text-muted-foreground">(optional)</span></Label>
               <Textarea rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="A few words about this member..." />
             </div>
-            <div className="space-y-1">
-              <Label>Instagram</Label>
-              <div className="flex items-center gap-2">
-                <span className="text-sm text-muted-foreground">@</span>
-                <Input value={form.instagram} onChange={(e) => setForm({ ...form, instagram: e.target.value })} placeholder="username" />
+            <div className="space-y-2">
+              <Label>Instagram <span className="font-normal text-muted-foreground">(optional)</span></Label>
+              <div className="relative">
+                <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true">@</span>
+                <Input className="pl-9" autoCapitalize="none" autoCorrect="off" value={form.instagram} onChange={(e) => setForm({ ...form, instagram: e.target.value })} placeholder="username" />
               </div>
             </div>
           </div>
@@ -1023,7 +1019,7 @@ function SongsAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Res
   };
 
   const remove = async (s: Song) => {
-    if (!window.confirm(`Ștergi "${s.title}"?`)) return;
+    if (!window.confirm(`Delete "${s.title}"? This also removes its PDFs.`)) return;
     if (s.lyricsPdfKey) await deletePdf(s.lyricsPdfKey);
     if (s.chordsPdfKey) await deletePdf(s.chordsPdfKey);
     onChange({ ...data, songs: songs.filter((x) => x.id !== s.id) });
@@ -1094,11 +1090,11 @@ function SongsAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Res
             <DialogTitle>{editing ? 'Edit song' : 'Add song'}</DialogTitle>
           </DialogHeader>
           <div className="space-y-5 py-2">
-            <div className="space-y-1">
+            <div className="space-y-2">
               <Label>Greek title</Label>
               <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Εκπληκτική Χάρη" />
             </div>
-            <div className="space-y-1">
+            <div className="space-y-2">
               <Label>English title <span className="text-muted-foreground font-normal">(optional)</span></Label>
               <Input value={titleEn} onChange={(e) => setTitleEn(e.target.value)} placeholder="ex: Amazing Grace" />
             </div>
@@ -1168,6 +1164,7 @@ const EVENT_LABELS: Record<string, string> = {
   video_play:   'Video played',
   photo_view:   'Photo viewed',
   tab_view:     'Tab navigation',
+  announcement_view: 'Announcement viewed',
 };
 
 function AnalyticsAdmin() {
@@ -1229,104 +1226,98 @@ function AnalyticsAdmin() {
   const topSongs = Object.entries(songCounts).sort((a, b) => b[1] - a[1]).slice(0, 10);
   const topVideos = Object.entries(videoCounts).sort((a, b) => b[1] - a[1]).slice(0, 10);
 
+  const oldest = events.length ? new Date(events[events.length - 1].created_at) : null;
+  const ranked = (rows: [string, number][], clean: (t: string) => string = (t) => t) => (
+    <ol className="divide-y divide-border">
+      {rows.map(([title, count], i) => (
+        <li key={title} className="flex items-center gap-3 px-5 py-3 text-sm">
+          <span className="w-5 shrink-0 text-right tabular-nums text-muted-foreground">{i + 1}</span>
+          <span className="min-w-0 flex-1 truncate">{clean(title)}</span>
+          <span className="shrink-0 font-semibold tabular-nums">{count}</span>
+        </li>
+      ))}
+    </ol>
+  );
+
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
-      <div>
+    <div>
+      <div className="mb-8 border-b border-border pb-6">
         <h2 className="font-display text-[32px] md:text-[40px] font-bold leading-none tracking-tight">Analytics</h2>
-        <p className="mt-3 text-muted-foreground">Last {events.length} events recorded on the site</p>
+        <p className="mt-3 text-muted-foreground">
+          The last {events.length} things people did on the site{oldest ? `, since ${oldest.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}.
+        </p>
       </div>
 
-      {/* Summary cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+      {/* At a glance */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         {[
-          { label: 'Total events',    value: events.length },
-          { label: 'Videos played',   value: byType['video_play']   ?? 0 },
-          { label: 'PDFs downloaded', value: byType['pdf_download'] ?? 0 },
           { label: 'Songs viewed',    value: byType['song_view']    ?? 0 },
           { label: 'Songs played',    value: byType['song_play']    ?? 0 },
+          { label: 'Videos played',   value: byType['video_play']   ?? 0 },
           { label: 'Photos viewed',   value: byType['photo_view']   ?? 0 },
+          { label: 'PDFs downloaded', value: byType['pdf_download'] ?? 0 },
         ].map(({ label, value }) => (
           <div key={label} className="rounded-2xl border border-border bg-card p-5">
             <p className="font-display text-4xl font-bold tabular-nums">{value}</p>
-            <p className="text-sm text-muted-foreground mt-1">{label}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{label}</p>
           </div>
         ))}
       </div>
 
       {/* Events by type */}
-      <Card>
-        <CardHeader><CardTitle className="text-base">Events by type</CardTitle></CardHeader>
-        <CardContent className="space-y-3">
-          {Object.entries(byType).sort((a, b) => b[1] - a[1]).map(([name, count]) => (
-            <div key={name} className="flex items-center gap-3">
-              <span className="text-sm w-44 truncate shrink-0 text-muted-foreground">{EVENT_LABELS[name] ?? name}</span>
-              <div className="flex-1 bg-muted rounded-full h-2">
-                <div className="bg-primary rounded-full h-2 transition" style={{ width: `${(count / maxCount) * 100}%` }} />
-              </div>
-              <span className="text-sm font-bold w-8 text-right shrink-0">{count}</span>
-            </div>
-          ))}
-        </CardContent>
-      </Card>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {/* Top songs */}
-        {topSongs.length > 0 && (
-          <Card>
-            <CardHeader><CardTitle className="text-base">Top songs</CardTitle></CardHeader>
-            <CardContent className="space-y-2">
-              {topSongs.map(([title, count]) => (
-                <div key={title} className="flex items-center justify-between gap-2 text-sm">
-                  <span className="truncate text-muted-foreground">{title}</span>
-                  <Badge variant="outline" className="shrink-0">{count}</Badge>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Top videos */}
-        {topVideos.length > 0 && (
-          <Card>
-            <CardHeader><CardTitle className="text-base">Top videos</CardTitle></CardHeader>
-            <CardContent className="space-y-2">
-              {topVideos.map(([title, count]) => (
-                <div key={title} className="flex items-center justify-between gap-2 text-sm">
-                  <span className="truncate text-muted-foreground">{title}</span>
-                  <Badge variant="outline" className="shrink-0">{count}</Badge>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-        )}
+      <h3 className="mt-12 mb-4 font-display text-2xl font-semibold tracking-tight">By type</h3>
+      <div className="space-y-4 rounded-2xl border border-border bg-card p-5">
+        {Object.entries(byType).sort((a, b) => b[1] - a[1]).map(([name, count]) => (
+          <div key={name} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 sm:grid-cols-[11rem_minmax(0,1fr)_3rem]">
+            <span className="truncate text-sm">{EVENT_LABELS[name] ?? name}</span>
+            <span className="text-right text-sm font-semibold tabular-nums sm:order-last">{count}</span>
+            <span className="col-span-2 block h-2 overflow-hidden rounded-full bg-muted sm:col-span-1">
+              {/* scaleX, not width: the bar is drawn on the compositor */}
+              <span className="block h-full w-full origin-left rounded-full bg-primary" style={{ transform: `scaleX(${count / maxCount})` }} />
+            </span>
+          </div>
+        ))}
       </div>
 
+      {(topSongs.length > 0 || topVideos.length > 0) && (
+        <div className="mt-12 grid gap-8 lg:grid-cols-2">
+          {topSongs.length > 0 && (
+            <section>
+              <h3 className="mb-4 font-display text-2xl font-semibold tracking-tight">Top songs</h3>
+              <div className="overflow-hidden rounded-2xl border border-border bg-card">{ranked(topSongs)}</div>
+            </section>
+          )}
+          {topVideos.length > 0 && (
+            <section>
+              <h3 className="mb-4 font-display text-2xl font-semibold tracking-tight">Top videos</h3>
+              <div className="overflow-hidden rounded-2xl border border-border bg-card">{ranked(topVideos, shortVideoTitle)}</div>
+            </section>
+          )}
+        </div>
+      )}
+
       {/* Recent activity */}
-      <Card>
-        <CardHeader><CardTitle className="text-base">Recent activity</CardTitle></CardHeader>
-        <CardContent>
-          <div className="space-y-0">
-            {events.slice(0, 30).map((e) => {
-              const detail =
-                (e.params?.song_title as string) ||
-                (e.params?.video_title as string) ||
-                (e.params?.gallery_title as string) ||
-                (e.params?.tab_name as string) || '';
-              return (
-                <div key={e.id} className="flex items-center justify-between gap-3 py-2 border-b last:border-0 text-sm">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="font-medium shrink-0">{EVENT_LABELS[e.event_name] ?? e.event_name}</span>
-                    {detail && <span className="text-muted-foreground truncate">— {detail}</span>}
-                  </div>
-                  <span className="text-xs text-muted-foreground shrink-0">
-                    {new Date(e.created_at).toLocaleString('el-GR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </CardContent>
-      </Card>
+      <h3 className="mt-12 mb-4 font-display text-2xl font-semibold tracking-tight">Recent activity</h3>
+      <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
+        {events.slice(0, 30).map((e) => {
+          const detail =
+            (e.params?.song_title as string) ||
+            (e.params?.video_title as string) ||
+            (e.params?.gallery_title as string) ||
+            (e.params?.tab_name as string) || '';
+          return (
+            <li key={e.id} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
+              <span className="min-w-0">
+                <span className="block font-medium">{EVENT_LABELS[e.event_name] ?? e.event_name}</span>
+                {detail && <span className="block truncate text-muted-foreground">{shortVideoTitle(detail)}</span>}
+              </span>
+              <time dateTime={e.created_at} className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                {new Date(e.created_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+              </time>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
