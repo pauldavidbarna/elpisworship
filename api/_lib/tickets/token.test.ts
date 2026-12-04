@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   checkAdminPassword, createAdminSession, extractToken, generateCode, ticketToken, verifyAdminSession, verifyTicketToken,
 } from './token.js';
+import { ticketEvent } from '../../../src/config/ticketEvent.js';
 
 // Set before the describe blocks run, since they sign tokens while collecting.
 process.env.TICKET_SECRET = 'test-secret-0123456789';
@@ -58,5 +59,20 @@ describe('admin sessions', () => {
     expect(verifyAdminSession(`Bearer ${session}`)).toBe('Paul');
     expect(verifyAdminSession(`Bearer ${session}x`)).toBeNull();
     expect(verifyAdminSession(undefined)).toBeNull();
+  });
+});
+
+describe('admin password', () => {
+  it('accepts the legacy password only while sign-ups are closed', () => {
+    const was = ticketEvent.enabled;
+    try {
+      ticketEvent.enabled = false;
+      expect(checkAdminPassword('elpis2024')).toBe(true);
+      expect(checkAdminPassword('wrong-password')).toBe(false);
+      ticketEvent.enabled = true;
+      expect(checkAdminPassword('elpis2024')).toBe(false);
+    } finally {
+      ticketEvent.enabled = was;
+    }
   });
 });

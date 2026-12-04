@@ -1,4 +1,5 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { ticketEvent } from '../../../src/config/ticketEvent.js';
 
 // No 0/O/1/I so codes read back unambiguously over the phone or from paper.
 // 32 symbols, so a random byte masked to 5 bits picks one without bias.
@@ -60,10 +61,17 @@ export function extractToken(input: string): string {
 
 const ADMIN_SESSION_MS = 16 * 60 * 60 * 1000;
 
-// Either password signs in: ADMIN_PASSWORD (added because the door password can't be
-// edited without Vercel 2FA) or TICKETS_DOOR_PASSWORD. Both are compared in constant time.
+// TEMPORARY: the old site-admin password also opens tickets and check-in, but only while
+// sign-ups are closed (no ticket holders' data yet). It stops working by itself the moment
+// ticketEvent.enabled is set to true, so the ticket list is never behind a public password.
+// Remove once ADMIN_PASSWORD is set in Vercel.
+const LEGACY_PASSWORD = 'elpis2024';
+
+// Signs in with ADMIN_PASSWORD (added because the door password can't be edited without
+// Vercel 2FA) or TICKETS_DOOR_PASSWORD. Compared in constant time.
 export function checkAdminPassword(password: string): boolean {
   const candidates = [process.env.ADMIN_PASSWORD, process.env.TICKETS_DOOR_PASSWORD].filter((p): p is string => !!p && p.length >= 8);
+  if (!ticketEvent.enabled) candidates.push(LEGACY_PASSWORD);
   const given = hmac(`pw:${password}`);
   return candidates.reduce((ok, expected) => safeEqual(given, hmac(`pw:${expected}`)) || ok, false);
 }
