@@ -1,8 +1,10 @@
 import { supabase } from './supabase';
-import { deleteAdminFiles, uploadAdminFile } from './adminApi';
 
 export async function uploadPdf(file: File, key: string): Promise<void> {
-  await uploadAdminFile('pdfs', key, file, 'application/pdf');
+  const { error } = await supabase.storage
+    .from('pdfs')
+    .upload(key, file, { upsert: true, contentType: 'application/pdf' });
+  if (error) throw error;
 }
 
 export function getPdfURL(key: string): string {
@@ -11,7 +13,7 @@ export function getPdfURL(key: string): string {
 }
 
 export async function deletePdf(key: string): Promise<void> {
-  await deleteAdminFiles('pdfs', [key]);
+  await supabase.storage.from('pdfs').remove([key]);
 }
 
 export async function downloadPdf(key: string, filename: string): Promise<void> {

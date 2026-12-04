@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { sessionFor, ticketEvent } from '@/config/ticketEvent';
-import { ADMIN_LOGOUT_EVENT, ADMIN_TOKEN_KEY as TOKEN_KEY, readAdminToken as readToken, signOutAdmin } from '@/lib/adminApi';
 
-// One signed admin session, issued by the server, for the site admin, tickets and
-// check-in. The token is kept for the session's 16 h so a door phone doesn't have to
-// sign in again mid-event.
+// Tickets have their own admin session, signed by the server, because the main admin
+// password lives in the browser bundle. The token is kept for the session's 16 h so a
+// door phone doesn't have to sign in again mid-event.
+const TOKEN_KEY = 'elpis_tickets_admin';
 
 export interface AdminTicket {
   id: string;
@@ -41,15 +41,16 @@ export const slotOf = (slug: string) =>
 
 export class UnauthorizedError extends Error {}
 
+function readToken(): string | null {
+  try {
+    return localStorage.getItem(TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
 export function useTicketsAdmin() {
   const [token, setToken] = useState<string | null>(readToken);
-
-  // Signing out (or an expired session) anywhere on the page signs out every admin view.
-  useEffect(() => {
-    const onLogout = () => setToken(null);
-    window.addEventListener(ADMIN_LOGOUT_EVENT, onLogout);
-    return () => window.removeEventListener(ADMIN_LOGOUT_EVENT, onLogout);
-  }, []);
 
   const login = useCallback(async (name: string, password: string) => {
     const res = await fetch('/api/tickets-admin', {
@@ -64,7 +65,7 @@ export function useTicketsAdmin() {
   }, []);
 
   const logout = useCallback(() => {
-    signOutAdmin();
+    try { localStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ }
     setToken(null);
   }, []);
 

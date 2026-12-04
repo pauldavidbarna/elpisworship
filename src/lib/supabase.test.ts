@@ -1,16 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { ResourcesData } from './resourcesData';
 
-// Saves go through the admin API; stand in for it with a mock shaped like the old upsert,
-// so the assertions below read the same.
 const upsert = vi.fn();
-vi.mock('@supabase/supabase-js', () => ({ createClient: () => ({}) }));
-vi.mock('./adminApi', () => ({
-  siteAdmin: async (_action: string, payload: { data: unknown }) => {
-    const res = await upsert({ data: payload.data });
-    if (res?.error) throw new Error(res.error.message);
-    return { status: 'ok' };
-  },
+vi.mock('@supabase/supabase-js', () => ({
+  createClient: () => ({ from: () => ({ upsert }) }),
 }));
 
 const { scheduleSave } = await import('./supabase');

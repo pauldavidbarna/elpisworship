@@ -1,5 +1,4 @@
 import { supabase } from './supabase';
-import { deleteAdminFiles, uploadAdminFile } from './adminApi';
 
 const BUCKET = 'photos';
 
@@ -39,7 +38,10 @@ function makeKey(): string {
 export async function uploadPhoto(file: File, maxWidth = 1400, quality = 0.82): Promise<string> {
   const blob = await compressToBlob(file, maxWidth, quality);
   const key = makeKey();
-  await uploadAdminFile(BUCKET, key, blob, 'image/jpeg');
+  const { error } = await supabase.storage
+    .from(BUCKET)
+    .upload(key, blob, { upsert: false, contentType: 'image/jpeg' });
+  if (error) throw new Error(error.message ?? JSON.stringify(error));
   const { data } = supabase.storage.from(BUCKET).getPublicUrl(key);
   return data.publicUrl;
 }
@@ -55,5 +57,5 @@ export function keyFromUrl(url: string): string | null {
 export async function deletePhoto(url: string): Promise<void> {
   const key = keyFromUrl(url);
   if (!key) return; // legacy base64 or unknown URL — nothing to delete server-side.
-  await deleteAdminFiles(BUCKET, [key]);
+  await supabase.storage.from(BUCKET).remove([key]);
 }

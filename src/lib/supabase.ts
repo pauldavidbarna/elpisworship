@@ -1,6 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
 import type { ResourcesData } from './resourcesData';
-import { siteAdmin } from './adminApi';
 
 export const supabase = createClient(
   import.meta.env.VITE_SUPABASE_URL as string,
@@ -17,10 +16,9 @@ export async function loadFromSupabase(): Promise<ResourcesData | null> {
   return data.data as ResourcesData;
 }
 
-// Saves go through the server, which checks the admin session; the public key can only read.
 export async function saveToSupabase(data: ResourcesData): Promise<void> {
-  const res = await siteAdmin<{ status: string }>('save', { data });
-  if (res.status !== 'ok') throw new Error('Save was refused');
+  const { error } = await supabase.from('site_data').upsert({ id: 1, data, updated_at: new Date().toISOString() });
+  if (error) throw new Error(error.message);
 }
 
 // The whole site lives in one row, so every save rewrites all of it. Saving on every
@@ -79,6 +77,11 @@ export async function logAnalyticsEvent(
 }
 
 export async function getAnalyticsEvents(limit = 500): Promise<AnalyticsEvent[]> {
-  const { events } = await siteAdmin<{ events: AnalyticsEvent[] }>('analytics', { limit });
-  return events;
+  const { data, error } = await supabase
+    .from('analytics_events')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(limit);
+  if (error) throw new Error(error.message);
+  return (data ?? []) as AnalyticsEvent[];
 }
