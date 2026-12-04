@@ -1,5 +1,6 @@
-import { useState, useEffect, useRef } from 'react';
-import { Image, Calendar, Megaphone, LogOut, Plus, Pencil, Trash2, Lock, X, Upload, Users, LayoutTemplate, Music, BarChart2, Link2, Check, Ticket, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Fragment, useState, useEffect, useRef } from 'react';
+import logo144 from '@/assets/logo-144.png';
+import { Image, Calendar, Megaphone, LogOut, Plus, Pencil, Trash2, X, Upload, Users, LayoutTemplate, LayoutDashboard, Music, BarChart2, Link2, Check, Ticket, ChevronLeft, ChevronRight, ArrowRight, ArrowUpRight } from 'lucide-react';
 import TicketsAdmin from '@/components/tickets/TicketsAdmin';
 import { uploadPdf, deletePdf } from '@/lib/pdfStorage';
 import { uploadPhoto, deletePhoto } from '@/lib/photoStorage';
@@ -135,18 +136,18 @@ function PhotosAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Re
 
   return (
     <>
-      <div className="flex justify-between items-center mb-4">
-        <h2 className="font-semibold text-lg">Photo Galleries</h2>
+      <div className="flex flex-wrap justify-between items-end gap-4 mb-6 pb-6 border-b border-border">
+        <h2 className="font-display text-[32px] md:text-[40px] font-bold leading-none tracking-tight">Photo galleries</h2>
         <Button size="sm" onClick={openAdd}><Plus className="h-4 w-4 mr-1" /> Add gallery</Button>
       </div>
       <div className="space-y-2">
         {data.photos.map((g) => (
-          <Card key={g.id} className="border shadow-sm">
+          <Card key={g.id}>
             <CardContent className="p-4 flex justify-between items-center">
               <div className="flex items-center gap-3">
                 {g.images[0]
-                  ? <img src={g.images[0]} className="w-14 h-10 object-cover rounded" />
-                  : <div className="w-14 h-10 bg-muted rounded flex items-center justify-center"><Image className="h-5 w-5 text-muted-foreground" /></div>
+                  ? <img src={g.images[0]} className="w-14 h-10 object-cover rounded-lg" />
+                  : <div className="w-14 h-10 bg-muted rounded-lg flex items-center justify-center"><Image className="h-5 w-5 text-muted-foreground" /></div>
                 }
                 <div>
                   <p className="font-medium">{g.title}</p>
@@ -173,7 +174,7 @@ function PhotosAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Re
 
             {/* Upload zone */}
             <div
-              className="border-2 border-dashed rounded-lg p-6 text-center cursor-pointer hover:border-primary transition-colors"
+              className="border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer hover:border-primary transition-colors"
               onClick={() => fileRef.current?.click()}
               onDragOver={(e) => { if (e.dataTransfer.types.includes('Files')) e.preventDefault(); }}
               onDrop={(e) => { if (e.dataTransfer.files.length) { e.preventDefault(); handleFiles(e.dataTransfer.files); } }}
@@ -210,13 +211,13 @@ function PhotosAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Re
                       onDrop={(e) => { if (dragIdx === null) return; e.preventDefault(); moveImage(dragIdx, idx); endDrag(); }}
                       onDragEnd={endDrag}
                       className={cn(
-                        'relative group aspect-square rounded cursor-grab active:cursor-grabbing',
+                        'relative group aspect-square rounded-lg cursor-grab active:cursor-grabbing',
                         dragIdx === idx && 'opacity-40',
                         overIdx === idx && dragIdx !== null && dragIdx !== idx && 'ring-2 ring-primary ring-offset-2',
                       )}
                     >
-                      <img src={src} alt={`Photo ${idx + 1}`} className="w-full h-full object-cover rounded pointer-events-none" draggable={false} />
-                      <span className="absolute top-1 left-1 bg-black/70 text-white text-xs font-semibold rounded px-1.5 py-0.5">
+                      <img src={src} alt={`Photo ${idx + 1}`} className="w-full h-full object-cover rounded-lg pointer-events-none" draggable={false} />
+                      <span className="absolute top-1 left-1 bg-black/70 text-white text-xs font-semibold rounded-full px-2 py-0.5">
                         {idx === 0 ? 'Cover' : idx + 1}
                       </span>
                       <button
@@ -290,7 +291,7 @@ function EventsAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Re
   const past = data.events.filter(isPast).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
   const EventRow = ({ e }: { e: ResourceEvent }) => (
-    <Card className="border shadow-sm">
+    <Card>
       <CardContent className="p-4 flex justify-between items-center">
         <div>
           <p className="font-medium">{e.title}</p>
@@ -306,14 +307,16 @@ function EventsAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Re
 
   return (
     <>
-      <div className="flex justify-between items-center mb-4">
-        <h2 className="font-semibold text-lg">Events</h2>
+      <div className="flex flex-wrap justify-between items-end gap-4 mb-6 pb-6 border-b border-border">
+        <h2 className="font-display text-[32px] md:text-[40px] font-bold leading-none tracking-tight">Events</h2>
         <Button size="sm" onClick={openAdd}><Plus className="h-4 w-4 mr-1" /> Add</Button>
       </div>
       <div className="space-y-6">
         <div>
           <p className="text-sm font-medium text-muted-foreground mb-2">Upcoming</p>
-          <div className="space-y-2">{upcoming.map((e) => <EventRow key={e.id} e={e} />)}</div>
+          {upcoming.length > 0
+            ? <div className="space-y-2">{upcoming.map((e) => <EventRow key={e.id} e={e} />)}</div>
+            : <p className="rounded-2xl border border-dashed border-border px-5 py-6 text-sm text-muted-foreground">No upcoming events. Events move to Past by themselves once their date has gone by.</p>}
         </div>
         <div>
           <p className="text-sm font-medium text-muted-foreground mb-2">Past</p>
@@ -449,19 +452,19 @@ function AnnouncementsAdmin({ data, onChange }: { data: ResourcesData; onChange:
 
   return (
     <>
-      <div className="flex justify-between items-center mb-4">
-        <h2 className="font-semibold text-lg">Announcements</h2>
+      <div className="flex flex-wrap justify-between items-end gap-4 mb-6 pb-6 border-b border-border">
+        <h2 className="font-display text-[32px] md:text-[40px] font-bold leading-none tracking-tight">Announcements</h2>
         <Button size="sm" onClick={openAdd}><Plus className="h-4 w-4 mr-1" /> Add</Button>
       </div>
       <div className="space-y-2">
         {data.announcements.map((a) => (
-          <Card key={a.id} className="border shadow-sm">
+          <Card key={a.id}>
             <CardContent className="p-4">
               <div className="flex justify-between items-start">
                 <div className="flex items-center gap-3 flex-1 mr-4">
                   {a.image
-                    ? <img src={a.image} className="w-14 h-10 object-cover rounded shrink-0" />
-                    : <div className="w-14 h-10 bg-muted rounded shrink-0" />
+                    ? <img src={a.image} className="w-14 h-10 object-cover rounded-lg shrink-0" />
+                    : <div className="w-14 h-10 bg-muted rounded-lg shrink-0" />
                   }
                   <div>
                     <div className="flex items-center gap-2 mb-1">
@@ -507,11 +510,11 @@ function AnnouncementsAdmin({ data, onChange }: { data: ResourcesData; onChange:
             <div className="space-y-1">
               <Label>Image (optional)</Label>
               <div
-                className="border-2 border-dashed rounded-lg p-4 text-center cursor-pointer hover:border-primary transition-colors"
+                className="border-2 border-dashed rounded-2xl p-4 text-center cursor-pointer hover:border-primary transition-colors"
                 onClick={() => fileRef.current?.click()}
               >
                 {form.image
-                  ? <img src={form.image} className="max-h-40 mx-auto rounded object-cover" />
+                  ? <img src={form.image} className="max-h-40 mx-auto rounded-xl object-cover" />
                   : (
                     <>
                       <Upload className="h-6 w-6 mx-auto mb-1 text-muted-foreground" />
@@ -628,13 +631,13 @@ function TeamAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Reso
 
   return (
     <>
-      <div className="flex justify-between items-center mb-4">
-        <h2 className="font-semibold text-lg">Meet the Team</h2>
+      <div className="flex flex-wrap justify-between items-end gap-4 mb-6 pb-6 border-b border-border">
+        <h2 className="font-display text-[32px] md:text-[40px] font-bold leading-none tracking-tight">Team</h2>
         <Button size="sm" onClick={openAdd}><Plus className="h-4 w-4 mr-1" /> Add member</Button>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {data.team.map((m) => (
-          <Card key={m.id} className="border shadow-sm">
+          <Card key={m.id}>
             <CardContent className="p-3 flex items-center gap-3">
               {m.image
                 ? <img src={m.image} className="w-12 h-12 object-cover rounded-full shrink-0" />
@@ -729,71 +732,77 @@ function TeamAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Reso
 
 function Dashboard({ onNavigate, data }: { onNavigate: (tab: string) => void; data: ResourcesData }) {
   const shortcuts = [
-    { value: 'hero',          label: 'Hero',          icon: LayoutTemplate, desc: 'Manage carousel images on the homepage' },
-    { value: 'team',          label: 'Team',          icon: Users,          desc: 'Add or edit band members' },
-    { value: 'photos',        label: 'Photos',        icon: Image,          desc: 'Upload photos and manage galleries' },
+    { value: 'hero',          label: 'Hero',          icon: LayoutTemplate, desc: 'Photos in the home page carousel' },
     { value: 'events',        label: 'Events',        icon: Calendar,       desc: 'Upcoming and past events' },
-    { value: 'announcements', label: 'Announcements', icon: Megaphone,      desc: 'Post news and updates' },
-    { value: 'songs',         label: 'Lyrics',        icon: Music,          desc: 'Manage song lyrics and chords PDFs' },
+    { value: 'tickets',       label: 'Tickets',       icon: Ticket,         desc: 'Reservations, guests and check-in' },
+    { value: 'announcements', label: 'Announcements', icon: Megaphone,      desc: 'News and posters' },
+    { value: 'photos',        label: 'Photos',        icon: Image,          desc: 'Galleries on the Resources page' },
+    { value: 'team',          label: 'Team',          icon: Users,          desc: 'Band members on the About page' },
+    { value: 'songs',         label: 'Lyrics',        icon: Music,          desc: 'Songs with lyrics and chords PDFs' },
+    { value: 'analytics',     label: 'Analytics',     icon: BarChart2,      desc: 'What people play, view and download' },
   ];
 
-  const upcomingCount = data.events.filter((e) => e.type === 'upcoming').length;
-  const photosCount = data.photos.reduce((acc, g) => acc + g.images.length, 0);
-  const songsCount = (data.songs ?? []).length;
-  const heroCount = data.heroImages.length;
+  const stats = [
+    // Same rule as the Events section and the site: a date in the past makes it past, whatever its type says.
+    { label: 'Upcoming events', value: data.events.filter((e) => e.type !== 'past' && new Date(e.date).setHours(0, 0, 0, 0) >= new Date().setHours(0, 0, 0, 0)).length, tab: 'events' },
+    { label: 'Photos',          value: data.photos.reduce((acc, g) => acc + g.images.length, 0), tab: 'photos' },
+    { label: 'Songs',           value: (data.songs ?? []).length, tab: 'songs' },
+    { label: 'Hero images',     value: data.heroImages.length, tab: 'hero' },
+  ];
+
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
 
   return (
-    <div className="max-w-3xl mx-auto">
-      {/* Welcome */}
-      <div className="mb-8 p-6 rounded-2xl bg-primary/5 border border-primary/10">
-        <div className="flex items-center gap-4 mb-3">
-          <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center shrink-0">
-            <Lock className="h-6 w-6 text-primary-foreground" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold">Welcome to Elpis Worship Admin</h1>
-            <p className="text-sm text-muted-foreground">Manage all your website content from here.</p>
-          </div>
+    <div>
+      {/* Greeting, in the same voice as the site's page titles */}
+      <div className="flex flex-wrap items-end justify-between gap-6 border-b border-border pb-8">
+        <div>
+          <h1 className="font-display text-[40px] md:text-[56px] font-bold leading-[1.05] tracking-tight">{greeting}</h1>
+          <p className="mt-3 max-w-xl text-lg text-muted-foreground">Everything you change here is saved automatically and shows on the website right away.</p>
         </div>
-        <p className="text-sm text-muted-foreground leading-relaxed">
-          Use the sidebar on the left to navigate between sections. All changes are saved automatically and synced to the live website.
-        </p>
+        <Button asChild variant="outline">
+          <a href="/" target="_blank" rel="noopener noreferrer">View site <ArrowUpRight className="h-4 w-4" aria-hidden="true" /></a>
+        </Button>
       </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
-        {[
-          { label: 'Hero images',      value: heroCount },
-          { label: 'Photos uploaded',  value: photosCount },
-          { label: 'Songs',            value: songsCount },
-          { label: 'Upcoming events',  value: upcomingCount },
-        ].map(({ label, value }) => (
-          <div key={label} className="rounded-xl border bg-background p-4 text-center">
-            <p className="text-2xl font-bold text-primary-ink">{value}</p>
-            <p className="text-xs text-muted-foreground mt-1">{label}</p>
-          </div>
-        ))}
-      </div>
-
-      {/* Quick access */}
-      <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Quick access</h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {shortcuts.map(({ value, label, icon: Icon, desc }) => (
+      {/* At a glance: each number opens its section */}
+      <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {stats.map(({ label, value, tab }) => (
           <button
-            key={value}
-            onClick={() => onNavigate(value)}
-            className="flex items-start gap-3 p-4 rounded-xl border bg-background hover:border-primary hover:bg-primary/5 transition text-left group"
+            key={label}
+            type="button"
+            onClick={() => onNavigate(tab)}
+            className="rounded-2xl border border-border bg-card p-5 text-left transition-[border-color,transform] duration-150 hover:border-foreground/25 active:scale-[0.98]"
           >
-            <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-              <Icon className="h-4 w-4 text-primary-ink group-hover:text-primary-foreground" />
-            </div>
-            <div>
-              <p className="font-medium text-sm">{label}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
-            </div>
+            <p className="font-display text-4xl font-bold tabular-nums">{value}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{label}</p>
           </button>
         ))}
       </div>
+
+      {/* Sections as one list of rows, like the event list on the site */}
+      <h2 className="mt-12 mb-4 font-display text-2xl font-semibold tracking-tight">Sections</h2>
+      <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
+        {shortcuts.map(({ value, label, icon: Icon, desc }) => (
+          <li key={value}>
+            <button
+              type="button"
+              onClick={() => onNavigate(value)}
+              className="group flex w-full items-center gap-4 px-5 py-4 text-left transition-colors hover:bg-muted/60"
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-primary-ink transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                <Icon className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold">{label}</span>
+                <span className="block text-sm text-muted-foreground">{desc}</span>
+              </span>
+              <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
+            </button>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -860,8 +869,8 @@ function HeroAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Reso
 
   return (
     <>
-      <div className="flex justify-between items-center mb-4">
-        <h2 className="font-semibold text-lg">Hero Images (Carousel)</h2>
+      <div className="flex flex-wrap justify-between items-end gap-4 mb-6 pb-6 border-b border-border">
+        <h2 className="font-display text-[32px] md:text-[40px] font-bold leading-none tracking-tight">Hero</h2>
         <Button size="sm" onClick={() => fileRef.current?.click()} disabled={uploading}>
           <Plus className="h-4 w-4 mr-1" /> {uploading ? 'Processing...' : 'Add photos'}
         </Button>
@@ -902,7 +911,7 @@ function HeroAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Reso
 
       {data.heroImages.length === 0 && (
         <div
-          className="border-2 border-dashed rounded-lg p-12 text-center cursor-pointer hover:border-primary transition-colors"
+          className="border-2 border-dashed rounded-2xl p-12 text-center cursor-pointer hover:border-primary transition-colors"
           onClick={() => fileRef.current?.click()}
         >
           <Upload className="h-10 w-10 mx-auto mb-3 text-muted-foreground" />
@@ -915,11 +924,11 @@ function HeroAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Reso
         {data.heroImages.map((img, idx) => (
           <Card
             key={idx}
-            className={`border shadow-sm cursor-pointer transition ${!img.enabled ? 'opacity-40' : ''} ${previewIdx === idx ? 'ring-2 ring-primary' : 'hover:border-primary/50'}`}
+            className={`cursor-pointer transition-[border-color,opacity] ${!img.enabled ? 'opacity-40' : ''} ${previewIdx === idx ? 'ring-2 ring-primary' : 'hover:border-primary/50'}`}
             onClick={() => setPreviewIdx(previewIdx === idx ? null : idx)}
           >
             <CardContent className="p-3 flex items-center gap-3">
-              <img src={img.src} className="w-24 h-14 object-cover rounded shrink-0" style={{ objectPosition: `50% ${img.posY}%` }} />
+              <img src={img.src} className="w-24 h-14 object-cover rounded-lg shrink-0" style={{ objectPosition: `50% ${img.posY}%` }} />
               <div className="flex-1 text-sm text-muted-foreground">
                 Image {idx + 1}
                 {!img.enabled && <span className="ml-2 text-xs text-muted-foreground">(hidden)</span>}
@@ -1016,13 +1025,13 @@ function SongsAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Res
 
   return (
     <>
-      <div className="flex justify-between items-center mb-4">
-        <h2 className="font-semibold text-lg">Songs & PDFs</h2>
+      <div className="flex flex-wrap justify-between items-end gap-4 mb-6 pb-6 border-b border-border">
+        <h2 className="font-display text-[32px] md:text-[40px] font-bold leading-none tracking-tight">Lyrics</h2>
         <Button size="sm" onClick={openAdd}><Plus className="h-4 w-4 mr-1" /> Add song</Button>
       </div>
 
       {songs.length === 0 && (
-        <div className="border-2 border-dashed rounded-lg p-12 text-center text-muted-foreground">
+        <div className="border-2 border-dashed rounded-2xl p-12 text-center text-muted-foreground">
           <Music className="h-10 w-10 mx-auto mb-3 opacity-30" />
           <p>No songs added yet</p>
         </div>
@@ -1030,7 +1039,7 @@ function SongsAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Res
 
       <div className="space-y-3">
         {songs.map((s) => (
-          <Card key={s.id} className="border shadow-sm">
+          <Card key={s.id}>
             <CardContent className="p-4 flex items-center gap-3">
               <Music className="h-5 w-5 text-primary-ink shrink-0" />
               <div className="flex-1 min-w-0">
@@ -1072,7 +1081,7 @@ function SongsAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Res
             <div className="space-y-2">
               <Label>PDF Lyrics</Label>
               <div className="flex items-center gap-3">
-                <div className={`flex-1 text-sm px-3 py-2 rounded border ${lyricsPdfKey ? 'border-primary/50 text-primary-ink bg-primary/5' : 'border-dashed text-muted-foreground'}`}>
+                <div className={`flex-1 text-sm px-3 py-2 rounded-xl border ${lyricsPdfKey ? 'border-primary/50 text-primary-ink bg-primary/5' : 'border-dashed text-muted-foreground'}`}>
                   {lyricsPdfKey ? `${draftId}-lyrics.pdf ✓` : 'No file uploaded'}
                 </div>
                 <Button
@@ -1093,7 +1102,7 @@ function SongsAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Res
             <div className="space-y-2">
               <Label>PDF Lyrics + Chords</Label>
               <div className="flex items-center gap-3">
-                <div className={`flex-1 text-sm px-3 py-2 rounded border ${chordsPdfKey ? 'border-primary/50 text-primary-ink bg-primary/5' : 'border-dashed text-muted-foreground'}`}>
+                <div className={`flex-1 text-sm px-3 py-2 rounded-xl border ${chordsPdfKey ? 'border-primary/50 text-primary-ink bg-primary/5' : 'border-dashed text-muted-foreground'}`}>
                   {chordsPdfKey ? `${draftId}-chords.pdf ✓` : 'No file uploaded'}
                 </div>
                 <Button
@@ -1111,7 +1120,7 @@ function SongsAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Res
             </div>
 
             {uploadError && (
-              <p className="text-xs text-destructive bg-destructive/10 rounded p-2 font-mono break-all">{uploadError}</p>
+              <p className="text-xs text-destructive bg-destructive/10 rounded-xl p-3 font-mono break-all">{uploadError}</p>
             )}
           </div>
           <DialogFooter>
@@ -1197,8 +1206,8 @@ function AnalyticsAdmin() {
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       <div>
-        <h2 className="font-semibold text-lg mb-1">Analytics</h2>
-        <p className="text-sm text-muted-foreground">Last {events.length} events recorded on the site</p>
+        <h2 className="font-display text-[32px] md:text-[40px] font-bold leading-none tracking-tight">Analytics</h2>
+        <p className="mt-3 text-muted-foreground">Last {events.length} events recorded on the site</p>
       </div>
 
       {/* Summary cards */}
@@ -1211,9 +1220,9 @@ function AnalyticsAdmin() {
           { label: 'Songs played',    value: byType['song_play']    ?? 0 },
           { label: 'Photos viewed',   value: byType['photo_view']   ?? 0 },
         ].map(({ label, value }) => (
-          <div key={label} className="rounded-xl border bg-background p-4 text-center">
-            <p className="text-2xl font-bold text-primary-ink">{value}</p>
-            <p className="text-xs text-muted-foreground mt-1">{label}</p>
+          <div key={label} className="rounded-2xl border border-border bg-card p-5">
+            <p className="font-display text-4xl font-bold tabular-nums">{value}</p>
+            <p className="text-sm text-muted-foreground mt-1">{label}</p>
           </div>
         ))}
       </div>
@@ -1352,35 +1361,36 @@ const Admin = () => {
 
   if (!authed) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-muted/30">
-        <Card className="w-full max-w-sm shadow-xl">
-          <CardHeader className="text-center">
-            <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-2">
-              <Lock className="h-6 w-6 text-primary-ink" />
-            </div>
-            <CardTitle>Admin Elpis Worship</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-1">
-              <Label>Password</Label>
+      <div className="min-h-screen flex items-center justify-center bg-background p-4">
+        <div className="w-full max-w-sm">
+          <img src={logo144} alt="" width={56} height={56} className="h-14 w-14" />
+          <h1 className="mt-6 font-display text-[36px] font-bold leading-tight tracking-tight">Admin</h1>
+          <p className="mt-2 text-muted-foreground">Sign in to edit the Elpis Worship website.</p>
+          <form className="mt-8 space-y-4" onSubmit={(e) => { e.preventDefault(); login(); }}>
+            <div className="space-y-2">
+              <Label htmlFor="admin-pw">Password</Label>
               <Input
+                id="admin-pw"
+                autoComplete="current-password"
+                autoFocus
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && login()}
-                placeholder="••••••••"
               />
             </div>
-            {error && <p className="text-sm text-destructive">{error}</p>}
-            <Button className="w-full" onClick={login}>Sign in</Button>
-          </CardContent>
-        </Card>
+            {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
+            <Button type="submit" size="lg" className="w-full">Sign in</Button>
+          </form>
+          <a href="/" className="mt-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" /> Back to the site
+          </a>
+        </div>
       </div>
     );
   }
 
   const navItems = [
-    { value: 'dashboard',     label: 'Dashboard',     icon: Lock,           dividerAfter: true },
+    { value: 'dashboard',     label: 'Dashboard',     icon: LayoutDashboard, dividerAfter: true },
     { value: 'analytics',     label: 'Analytics',     icon: BarChart2,      dividerAfter: true },
     { value: 'hero',          label: 'Hero',          icon: LayoutTemplate },
     { value: 'team',          label: 'Team',          icon: Users },
@@ -1407,66 +1417,67 @@ const Admin = () => {
   };
 
   return (
-    <div className="min-h-screen bg-muted/20 flex flex-col">
-      {/* Top header */}
-      <header className="bg-background border-b px-6 py-4 flex justify-between items-center shrink-0">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-            <Lock className="h-4 w-4 text-primary-foreground" />
-          </div>
-          <div>
-            <p className="font-bold text-sm leading-none">Elpis Worship</p>
-            <p className="text-xs text-muted-foreground mt-0.5">Admin Panel</p>
-          </div>
-        </div>
-        <Button variant="ghost" size="sm" onClick={logout} className="text-muted-foreground hover:text-foreground">
-          <LogOut className="h-4 w-4 mr-2" /> Sign out
+    <div className="min-h-screen bg-background flex flex-col">
+      {/* Top bar: the site's logo and name, a way back to the site, sign out */}
+      <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border bg-background/90 px-4 backdrop-blur md:px-6">
+        <a href="/" className="flex items-center gap-3" aria-label="Elpis Worship website">
+          <img src={logo144} alt="" width={36} height={36} className="h-9 w-9" />
+          <span className="leading-tight">
+            <span className="block font-display font-semibold">Elpis Worship</span>
+            <span className="block text-xs text-muted-foreground">Admin</span>
+          </span>
+        </a>
+        <Button variant="outline" size="sm" onClick={logout}>
+          <LogOut className="h-4 w-4" aria-hidden="true" /> Sign out
         </Button>
       </header>
 
-      <div className="flex flex-1 overflow-hidden">
-        {/* Sidebar — desktop only */}
-        <aside className="hidden md:flex flex-col w-56 bg-background border-r shrink-0 py-4 px-3 gap-1">
+      <div className="flex flex-1">
+        {/* Sidebar, desktop: pill items, the active one filled like the site's primary buttons */}
+        <nav aria-label="Admin sections" className="sticky top-16 hidden h-[calc(100vh-4rem)] w-60 shrink-0 flex-col gap-1 overflow-y-auto border-r border-border px-3 py-5 md:flex">
           {navItems.map(({ value, label, icon: Icon, dividerAfter }) => (
-            <>
+            <Fragment key={value}>
               <button
-                key={value}
+                type="button"
                 onClick={() => setActiveTab(value)}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-left w-full ${
-                  activeTab === value
-                    ? 'bg-primary text-primary-foreground'
-                    : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-                }`}
+                aria-current={activeTab === value ? 'page' : undefined}
+                className={cn(
+                  'flex w-full items-center gap-3 rounded-full px-4 py-2.5 text-left text-sm font-medium transition-colors',
+                  activeTab === value ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                )}
               >
-                <Icon className="h-4 w-4 shrink-0" />
+                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                 {label}
               </button>
-              {dividerAfter && <div key={`${value}-divider`} className="my-1 border-t" />}
-            </>
+              {dividerAfter && <div className="mx-4 my-2 border-t border-border" />}
+            </Fragment>
           ))}
-        </aside>
+        </nav>
 
-        {/* Mobile top nav */}
-        <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-background border-t flex overflow-x-auto">
+        {/* Bottom bar, mobile: scrolls sideways, clears the home indicator */}
+        <nav aria-label="Admin sections" className="fixed inset-x-0 bottom-0 z-40 flex overflow-x-auto border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom,0px)] backdrop-blur md:hidden">
           {navItems.map(({ value, label, icon: Icon }) => (
             <button
               key={value}
+              type="button"
               onClick={() => setActiveTab(value)}
-              className={`flex flex-col items-center gap-1 px-4 py-3 text-xs font-medium transition-colors shrink-0 ${
-                activeTab === value
-                  ? 'text-primary-ink border-t-2 border-primary -mt-px'
-                  : 'text-muted-foreground'
-              }`}
+              aria-current={activeTab === value ? 'page' : undefined}
+              className={cn(
+                'flex shrink-0 flex-col items-center gap-1 px-4 py-2.5 text-xs font-medium transition-colors',
+                activeTab === value ? 'text-foreground' : 'text-muted-foreground',
+              )}
             >
-              <Icon className="h-5 w-5" />
+              <span className={cn('flex h-8 w-12 items-center justify-center rounded-full transition-colors', activeTab === value && 'bg-primary text-primary-foreground')}>
+                <Icon className="h-5 w-5" aria-hidden="true" />
+              </span>
               {label}
             </button>
           ))}
-        </div>
+        </nav>
 
         {/* Content */}
-        <main className="flex-1 overflow-y-auto p-6 pb-24 md:pb-6">
-          <div className="max-w-4xl mx-auto">
+        <main className="min-w-0 flex-1 px-4 py-8 pb-28 md:px-10 md:py-10 md:pb-12">
+          <div className="mx-auto max-w-4xl">
             {renderContent()}
           </div>
         </main>

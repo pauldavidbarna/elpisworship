@@ -156,10 +156,11 @@ export default function TicketsAdmin() {
 
   return (
     <>
-      <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
+      <div className="flex flex-wrap justify-between items-end gap-4 mb-6 pb-6 border-b border-border">
         <div>
-          <h2 className="font-semibold text-lg">Tickets · {ticketEvent.title.en}</h2>
-          <p className="text-xs text-muted-foreground">
+          <h2 className="font-display text-[32px] md:text-[40px] font-bold leading-none tracking-tight">Tickets</h2>
+          <p className="mt-3 text-muted-foreground">{ticketEvent.title.en}</p>
+          <p className="mt-1 text-sm text-muted-foreground">
             {ticketEvent.sessions.map((x) => slotOf(x.slug)).join(' & ')} ·{' '}
             {ticketEvent.enabled ? <span className="text-primary-ink">sign-ups open</span> : <span>hidden (enabled: false in src/config/ticketEvent.ts)</span>}
           </p>
@@ -178,10 +179,10 @@ export default function TicketsAdmin() {
       {s && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
           {statCards.map((c) => (
-            <Card key={c.label} className="border shadow-sm">
+            <Card key={c.label}>
               <CardContent className="p-4">
-                <p className="text-xs text-muted-foreground">{c.label}</p>
-                <p className="text-2xl font-bold tabular-nums">{c.value}</p>
+                <p className="font-display text-3xl font-bold tabular-nums">{c.value}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{c.label}</p>
               </CardContent>
             </Card>
           ))}
@@ -191,10 +192,10 @@ export default function TicketsAdmin() {
       {data && data.sessions.length > 1 && (
         <div className="grid grid-cols-2 gap-3 mb-4">
           {data.sessions.map((x) => (
-            <Card key={x.slug} className="border shadow-sm">
+            <Card key={x.slug}>
               <CardContent className="p-4">
-                <p className="text-xs text-muted-foreground">Slot {slotOf(x.slug)}</p>
-                <p className="text-2xl font-bold tabular-nums">{x.people} / {x.capacity}</p>
+                <p className="text-sm text-muted-foreground">Slot {slotOf(x.slug)}</p>
+                <p className="font-display text-3xl font-bold tabular-nums">{x.people} / {x.capacity}</p>
                 <p className="text-xs text-muted-foreground tabular-nums">{x.tickets} tickets · {x.checkedIn} in</p>
               </CardContent>
             </Card>
@@ -209,7 +210,7 @@ export default function TicketsAdmin() {
 
       <div className="space-y-2">
         {filtered.map((t) => (
-          <Card key={t.id} className="border shadow-sm">
+          <Card key={t.id}>
             <CardContent className="p-3 md:p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">

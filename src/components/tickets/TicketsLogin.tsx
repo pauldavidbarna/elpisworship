@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Lock } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Ticket } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -25,27 +24,25 @@ export default function TicketsLogin({ onLogin }: { onLogin: (name: string, pass
   };
 
   return (
-    <Card className="w-full max-w-sm mx-auto shadow-xl">
-      <CardHeader className="text-center">
-        <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-2">
-          <Lock className="h-6 w-6 text-primary-ink" />
+    <div className="w-full max-w-sm mx-auto">
+      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground">
+        <Ticket className="h-5 w-5" aria-hidden="true" />
+      </span>
+      <h2 className="mt-6 font-display text-[32px] font-bold leading-tight tracking-tight">Tickets</h2>
+      <p className="mt-2 text-muted-foreground">Reservations, guests and check-in at the door.</p>
+      <form onSubmit={submit} className="mt-8 space-y-4">
+        <div className="space-y-2">
+          <Label htmlFor="ta-name">Your name <span className="font-normal text-muted-foreground">(optional)</span></Label>
+          <Input id="ta-name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
+          <p className="text-xs text-muted-foreground">Shown next to the people you check in, so the team can see who let whom in.</p>
         </div>
-        <CardTitle>Tickets admin</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={submit} className="space-y-4">
-          <div className="space-y-1">
-            <Label htmlFor="ta-name">Your name</Label>
-            <Input id="ta-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Shown next to the check-ins you record" />
-          </div>
-          <div className="space-y-1">
-            <Label htmlFor="ta-pw">Tickets password</Label>
-            <Input id="ta-pw" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
-          </div>
-          {error && <p className="text-sm text-destructive">{error}</p>}
-          <Button type="submit" className="w-full h-12" disabled={busy || !password}>Sign in</Button>
-        </form>
-      </CardContent>
-    </Card>
+        <div className="space-y-2">
+          <Label htmlFor="ta-pw">Password</Label>
+          <Input id="ta-pw" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        </div>
+        {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
+        <Button type="submit" size="lg" className="w-full" disabled={busy || !password}>{busy ? 'Signing in…' : 'Sign in'}</Button>
+      </form>
+    </div>
   );
 }
