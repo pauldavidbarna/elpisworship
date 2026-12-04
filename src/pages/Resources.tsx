@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Image, Calendar, ArrowRight, Megaphone, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Image, Calendar, ArrowRight, ArrowUpRight, Megaphone, X, ChevronLeft, ChevronRight } from 'lucide-react';
 
 import { Layout } from '@/components/layout';
 import { PageHero } from '@/components/PageHero';
@@ -211,9 +211,10 @@ const Resources = () => {
                     href={selectedAnnouncement.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 self-start text-sm font-medium bg-primary text-primary-foreground px-4 py-2 rounded-md hover:bg-primary/90 transition-colors"
+                    className="inline-flex h-11 items-center gap-2 self-start rounded-full bg-primary px-5 text-[15px] font-semibold text-primary-foreground transition-[background-color,transform] duration-150 hover:bg-primary/90 active:scale-[0.97]"
                   >
                     {t('resources.read_more')}
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                   </a>
                 )}
               </div>
