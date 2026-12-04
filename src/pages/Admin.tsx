@@ -1,4 +1,5 @@
 import { Fragment, useState, useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import logo144 from '@/assets/logo-144.png';
 import { Image, Calendar, Megaphone, LogOut, Plus, Pencil, Trash2, X, Upload, Users, LayoutTemplate, LayoutDashboard, Music, BarChart2, Link2, Check, Ticket, ChevronLeft, ChevronRight, ArrowRight, ArrowUpRight } from 'lucide-react';
 import TicketsAdmin from '@/components/tickets/TicketsAdmin';
@@ -1312,7 +1313,14 @@ const Admin = () => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [data, setData] = useState<ResourcesData>(getResourcesData);
-  const [activeTab, setActiveTab] = useState('dashboard');
+  // The open section lives in the URL (/admin?tab=tickets), so a home-screen shortcut or
+  // bookmark saved on a section opens that section, and reloading keeps you where you were.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = searchParams.get('tab') || 'dashboard';
+  const setActiveTab = (tab: string) => {
+    setSearchParams(tab === 'dashboard' ? {} : { tab }, { replace: true });
+    window.scrollTo(0, 0);
+  };
 
   // Only save what was edited here: the data as it stood at login is skipped, so a stale
   // browser copy never overwrites newer content in Supabase.

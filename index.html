@@ -29,13 +29,12 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Elpis Worship" />
     <script>
-      // Admin and door check-in install as their own apps; pick their manifest before the browser reads it.
+      // The home-screen shortcut opens the page it was saved on; admin and door check-in are their own apps.
       (function () {
-        var p = location.pathname, m = null, t = null;
-        if (p.indexOf('/admin/check-in') === 0) { m = '/manifest-checkin.webmanifest'; t = 'Check-in'; }
-        else if (p.indexOf('/admin') === 0) { m = '/manifest-admin.webmanifest'; t = 'Elpis Admin'; }
-        if (!m) return;
-        document.querySelector('link[rel="manifest"]').setAttribute('href', m);
+        var p = location.pathname, t = 'Elpis Worship';
+        if (p.indexOf('/admin/check-in') === 0) t = 'Check-in';
+        else if (p.indexOf('/admin') === 0) t = 'Elpis Admin';
+        document.querySelector('link[rel="manifest"]').setAttribute('href', '/api/manifest?path=' + encodeURIComponent(p + location.search));
         document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute('content', t);
       })();
     </script>
