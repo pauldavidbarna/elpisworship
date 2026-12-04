@@ -1,7 +1,7 @@
 import { Fragment, useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import logo144 from '@/assets/logo-144.png';
-import { Image, Calendar, Megaphone, LogOut, Plus, Pencil, Trash2, X, Upload, Users, LayoutTemplate, LayoutDashboard, Music, BarChart2, Link2, Check, Ticket, ChevronLeft, ChevronRight, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { Image, Calendar, Clock, MapPin, Megaphone, LogOut, Plus, Pencil, Trash2, X, Upload, Users, LayoutTemplate, LayoutDashboard, Music, BarChart2, Link2, Check, Ticket, ChevronLeft, ChevronRight, ArrowRight, ArrowUpRight } from 'lucide-react';
 import TicketsAdmin from '@/components/tickets/TicketsAdmin';
 import { uploadPdf, deletePdf } from '@/lib/pdfStorage';
 import { uploadPhoto, deletePhoto } from '@/lib/photoStorage';
@@ -33,6 +33,24 @@ const ADMIN_PASSWORD = 'elpis2024';
 const AUTH_KEY = 'elpis_admin_auth';
 
 // ── Photos Admin ───────────────────────────────────────────────────────────
+
+// Edit / delete controls that sit on top of a photo, readable on any image.
+function OverlayButton({ label, onClick, danger, children }: { label: string; onClick: () => void; danger?: boolean; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={(e) => { e.stopPropagation(); onClick(); }}
+      className={cn(
+        'flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition-[background-color,transform] duration-150 active:scale-[0.94]',
+        danger ? 'hover:bg-destructive' : 'hover:bg-black/75',
+      )}
+    >
+      {children}
+    </button>
+  );
+}
 
 function PhotosAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: ResourcesData) => void }) {
   const [open, setOpen] = useState(false);
@@ -141,26 +159,24 @@ function PhotosAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Re
         <h2 className="font-display text-[32px] md:text-[40px] font-bold leading-none tracking-tight">Photo galleries</h2>
         <Button size="sm" onClick={openAdd}><Plus className="h-4 w-4 mr-1" /> Add gallery</Button>
       </div>
-      <div className="space-y-2">
+      {/* Same image-led cards as the galleries on the Resources page; tap a card to edit it */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
         {data.photos.map((g) => (
-          <Card key={g.id}>
-            <CardContent className="p-4 flex justify-between items-center">
-              <div className="flex items-center gap-3">
-                {g.images[0]
-                  ? <img src={g.images[0]} className="w-14 h-10 object-cover rounded-lg" />
-                  : <div className="w-14 h-10 bg-muted rounded-lg flex items-center justify-center"><Image className="h-5 w-5 text-muted-foreground" /></div>
-                }
-                <div>
-                  <p className="font-medium">{g.title}</p>
-                  <p className="text-sm text-muted-foreground">{g.images.length} {g.images.length === 1 ? 'photo' : 'photos'}</p>
-                </div>
-              </div>
-              <div className="flex gap-2">
-                <Button size="icon" variant="ghost" onClick={() => openEdit(g)}><Pencil className="h-4 w-4" /></Button>
-                <Button size="icon" variant="ghost" className="text-destructive" onClick={() => remove(g.id)}><Trash2 className="h-4 w-4" /></Button>
-              </div>
-            </CardContent>
-          </Card>
+          <article key={g.id} className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-muted">
+            {g.images[0]
+              ? <img src={g.images[0]} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+              : <div className="absolute inset-0 flex items-center justify-center"><Image className="h-8 w-8 text-muted-foreground" aria-hidden="true" /></div>}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" aria-hidden="true" />
+            <button type="button" onClick={() => openEdit(g)} className="absolute inset-0" aria-label={`Edit ${g.title}`} />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 p-4 text-white">
+              <p className="font-display font-semibold leading-snug line-clamp-2">{g.title}</p>
+              <p className="mt-1 text-sm text-white/75">{g.images.length} {g.images.length === 1 ? 'photo' : 'photos'}</p>
+            </div>
+            <div className="absolute right-2.5 top-2.5 flex gap-2">
+              <OverlayButton label="Edit gallery" onClick={() => openEdit(g)}><Pencil className="h-4 w-4" /></OverlayButton>
+              <OverlayButton label="Delete gallery" danger onClick={() => remove(g.id)}><Trash2 className="h-4 w-4" /></OverlayButton>
+            </div>
+          </article>
         ))}
       </div>
 
@@ -291,20 +307,31 @@ function EventsAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Re
   const upcoming = data.events.filter((e) => !isPast(e)).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
   const past = data.events.filter(isPast).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
-  const EventRow = ({ e }: { e: ResourceEvent }) => (
-    <Card>
-      <CardContent className="p-4 flex justify-between items-center">
-        <div>
-          <p className="font-medium">{e.title}</p>
-          <p className="text-sm text-muted-foreground">{e.location} · {e.date}</p>
-        </div>
-        <div className="flex gap-2">
-          <Button size="icon" variant="ghost" onClick={() => openEdit(e)}><Pencil className="h-4 w-4" /></Button>
-          <Button size="icon" variant="ghost" className="text-destructive" onClick={() => remove(e.id)}><Trash2 className="h-4 w-4" /></Button>
-        </div>
-      </CardContent>
-    </Card>
-  );
+  // The same row as the site's event list: a date tile to scan down, then the details.
+  const renderEvent = (e: ResourceEvent, isPastRow: boolean) => {
+    const d = new Date(e.date);
+    const valid = !Number.isNaN(d.getTime());
+    return (
+      <li key={e.id} className="flex items-start gap-3 px-3 py-4 sm:items-center sm:gap-4 sm:px-5">
+        <span className={cn('flex w-12 shrink-0 flex-col items-center rounded-2xl py-1.5 sm:w-14', isPastRow ? 'bg-muted text-muted-foreground' : 'bg-primary text-primary-foreground')}>
+          <span className="text-[11px] font-semibold">{valid ? d.toLocaleDateString('en-GB', { month: 'short' }) : '—'}</span>
+          <span className="font-display text-xl font-bold leading-tight">{valid ? d.getDate() : '?'}</span>
+          <span className="text-[11px] opacity-80">{valid ? d.getFullYear() : ''}</span>
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold leading-snug break-words">{e.title}</span>
+          <span className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-sm text-muted-foreground">
+            {e.location && <span className="inline-flex items-start gap-1.5"><MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />{e.location}</span>}
+            {e.times && e.times.length > 0 && <span className="inline-flex items-center gap-1.5"><Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />{e.times.join(' & ')}</span>}
+          </span>
+        </span>
+        <span className="-mr-1 flex shrink-0 flex-col sm:mr-0 sm:flex-row sm:gap-1">
+          <Button size="icon" variant="ghost" aria-label="Edit event" onClick={() => openEdit(e)}><Pencil className="h-4 w-4" /></Button>
+          <Button size="icon" variant="ghost" aria-label="Delete event" className="text-destructive hover:text-destructive" onClick={() => remove(e.id)}><Trash2 className="h-4 w-4" /></Button>
+        </span>
+      </li>
+    );
+  };
 
   return (
     <>
@@ -312,16 +339,16 @@ function EventsAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Re
         <h2 className="font-display text-[32px] md:text-[40px] font-bold leading-none tracking-tight">Events</h2>
         <Button size="sm" onClick={openAdd}><Plus className="h-4 w-4 mr-1" /> Add</Button>
       </div>
-      <div className="space-y-6">
+      <div className="space-y-10">
         <div>
-          <p className="text-sm font-medium text-muted-foreground mb-2">Upcoming</p>
+          <h3 className="mb-3 font-display text-xl font-semibold">Upcoming</h3>
           {upcoming.length > 0
-            ? <div className="space-y-2">{upcoming.map((e) => <EventRow key={e.id} e={e} />)}</div>
+            ? <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">{upcoming.map((e) => renderEvent(e, false))}</ul>
             : <p className="rounded-2xl border border-dashed border-border px-5 py-6 text-sm text-muted-foreground">No upcoming events. Events move to Past by themselves once their date has gone by.</p>}
         </div>
         <div>
-          <p className="text-sm font-medium text-muted-foreground mb-2">Past</p>
-          <div className="space-y-2 opacity-75">{past.map((e) => <EventRow key={e.id} e={e} />)}</div>
+          <h3 className="mb-3 font-display text-xl font-semibold">Past</h3>
+          {past.length > 0 && <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">{past.map((e) => renderEvent(e, true))}</ul>}
         </div>
       </div>
 
@@ -457,34 +484,28 @@ function AnnouncementsAdmin({ data, onChange }: { data: ResourcesData; onChange:
         <h2 className="font-display text-[32px] md:text-[40px] font-bold leading-none tracking-tight">Announcements</h2>
         <Button size="sm" onClick={openAdd}><Plus className="h-4 w-4 mr-1" /> Add</Button>
       </div>
-      <div className="space-y-2">
+      {/* Like the announcements on the Resources page: the 16:9 image, then the text */}
+      <div className="grid gap-4 sm:grid-cols-2">
         {data.announcements.map((a) => (
-          <Card key={a.id}>
-            <CardContent className="p-4">
-              <div className="flex justify-between items-start">
-                <div className="flex items-center gap-3 flex-1 mr-4">
-                  {a.image
-                    ? <img src={a.image} className="w-14 h-10 object-cover rounded-lg shrink-0" />
-                    : <div className="w-14 h-10 bg-muted rounded-lg shrink-0" />
-                  }
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <p className="font-medium">{a.title}</p>
-                      <Badge variant="outline" className="text-xs">{a.date}</Badge>
-                    </div>
-                    <p className="text-sm text-muted-foreground">{a.content}</p>
-                  </div>
-                </div>
-                <div className="flex gap-2 shrink-0">
-                  <Button size="icon" variant="ghost" title="Copy ad link" onClick={() => copyLink(a)}>
-                    {copiedId === a.id ? <Check className="h-4 w-4 text-green-600" /> : <Link2 className="h-4 w-4" />}
-                  </Button>
-                  <Button size="icon" variant="ghost" onClick={() => openEdit(a)}><Pencil className="h-4 w-4" /></Button>
-                  <Button size="icon" variant="ghost" className="text-destructive" onClick={() => remove(a.id)}><Trash2 className="h-4 w-4" /></Button>
-                </div>
+          <article key={a.id} className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
+            <div className="relative aspect-video bg-muted">
+              {a.image
+                ? <img src={a.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+                : <div className="absolute inset-0 flex items-center justify-center"><Megaphone className="h-8 w-8 text-muted-foreground" aria-hidden="true" /></div>}
+              <div className="absolute right-2.5 top-2.5 flex gap-2">
+                <OverlayButton label={copiedId === a.id ? 'Link copied' : 'Copy link'} onClick={() => copyLink(a)}>
+                  {copiedId === a.id ? <Check className="h-4 w-4" /> : <Link2 className="h-4 w-4" />}
+                </OverlayButton>
+                <OverlayButton label="Edit announcement" onClick={() => openEdit(a)}><Pencil className="h-4 w-4" /></OverlayButton>
+                <OverlayButton label="Delete announcement" danger onClick={() => remove(a.id)}><Trash2 className="h-4 w-4" /></OverlayButton>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+            <button type="button" onClick={() => openEdit(a)} className="flex flex-1 flex-col p-5 text-left transition-colors hover:bg-muted/50">
+              <span className="text-sm text-muted-foreground">{a.date}</span>
+              <span className="mt-1 font-display text-lg font-semibold leading-snug line-clamp-2">{a.title}</span>
+              <span className="mt-2 text-sm text-muted-foreground line-clamp-3">{a.content}</span>
+            </button>
+          </article>
         ))}
       </div>
 
@@ -636,25 +657,25 @@ function TeamAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Reso
         <h2 className="font-display text-[32px] md:text-[40px] font-bold leading-none tracking-tight">Team</h2>
         <Button size="sm" onClick={openAdd}><Plus className="h-4 w-4 mr-1" /> Add member</Button>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      {/* Photo-first, like the team on the About page: the portrait is the card */}
+      <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 sm:gap-x-4">
         {data.team.map((m) => (
-          <Card key={m.id}>
-            <CardContent className="p-3 flex items-center gap-3">
+          <figure key={m.id}>
+            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-muted">
               {m.image
-                ? <img src={m.image} className="w-12 h-12 object-cover rounded-full shrink-0" />
-                : <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center shrink-0"><Users className="h-5 w-5 text-muted-foreground" /></div>
-              }
-              <div className="flex-1 min-w-0">
-                <p className="font-medium truncate">{m.name || <span className="text-muted-foreground italic">No name</span>}</p>
-                <p className="text-sm text-primary-ink truncate">{m.role}</p>
-                {m.description && <p className="text-xs text-muted-foreground truncate">{m.description}</p>}
+                ? <img src={m.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: `${m.imagePosX ?? 50}% ${m.imagePosY ?? 50}%` }} />
+                : <div className="absolute inset-0 flex items-center justify-center text-4xl font-bold text-muted-foreground/40" aria-hidden="true">{(m.name || m.role || '?')[0]}</div>}
+              <button type="button" onClick={() => openEdit(m)} className="absolute inset-0" aria-label={`Edit ${m.name || m.role}`} />
+              <div className="absolute right-2.5 top-2.5 flex gap-2">
+                <OverlayButton label="Edit member" onClick={() => openEdit(m)}><Pencil className="h-4 w-4" /></OverlayButton>
+                <OverlayButton label="Delete member" danger onClick={() => remove(m.id)}><Trash2 className="h-4 w-4" /></OverlayButton>
               </div>
-              <div className="flex gap-1 shrink-0">
-                <Button size="icon" variant="ghost" onClick={() => openEdit(m)}><Pencil className="h-4 w-4" /></Button>
-                <Button size="icon" variant="ghost" className="text-destructive" onClick={() => remove(m.id)}><Trash2 className="h-4 w-4" /></Button>
-              </div>
-            </CardContent>
-          </Card>
+            </div>
+            <figcaption className="px-1 pt-3">
+              <p className="font-semibold leading-snug truncate">{m.name || <span className="font-normal italic text-muted-foreground">No name</span>}</p>
+              <p className="text-sm text-muted-foreground truncate">{m.role}</p>
+            </figcaption>
+          </figure>
         ))}
       </div>
 
@@ -881,8 +902,8 @@ function HeroAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Reso
       {/* Hero Preview */}
       {previewImage && (
         <div className="mb-6">
-          <p className="text-sm font-medium mb-2 text-muted-foreground">Preview — Image {(previewIdx ?? 0) + 1}</p>
-          <div className="relative w-full rounded-xl overflow-hidden" style={{ aspectRatio: '16/7' }}>
+          <p className="text-sm font-medium mb-2 text-muted-foreground">Framing for image {(previewIdx ?? 0) + 1}</p>
+          <div className="relative w-full rounded-[28px] overflow-hidden" style={{ aspectRatio: '16/7' }}>
             <img
               src={previewImage.src}
               className="absolute inset-0 w-full h-full object-cover"
@@ -921,35 +942,36 @@ function HeroAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Reso
         </div>
       )}
 
-      <div className="space-y-3">
+      {data.heroImages.length > 0 && (
+        <p className="mb-4 text-sm text-muted-foreground">Tap an image to adjust its framing. The slideshow plays them in this order; hidden ones are skipped.</p>
+      )}
+      <div className="grid gap-4 sm:grid-cols-2">
         {data.heroImages.map((img, idx) => (
-          <Card
+          <article
             key={idx}
-            className={`cursor-pointer transition-[border-color,opacity] ${!img.enabled ? 'opacity-40' : ''} ${previewIdx === idx ? 'ring-2 ring-primary' : 'hover:border-primary/50'}`}
-            onClick={() => setPreviewIdx(previewIdx === idx ? null : idx)}
+            className={cn('overflow-hidden rounded-2xl border bg-card transition-[border-color,box-shadow]', previewIdx === idx ? 'border-primary ring-2 ring-primary' : 'border-border')}
           >
-            <CardContent className="p-3 flex items-center gap-3">
-              <img src={img.src} className="w-24 h-14 object-cover rounded-lg shrink-0" style={{ objectPosition: `50% ${img.posY}%` }} />
-              <div className="flex-1 text-sm text-muted-foreground">
-                Image {idx + 1}
-                {!img.enabled && <span className="ml-2 text-xs text-muted-foreground">(hidden)</span>}
-                {previewIdx === idx && <span className="ml-2 text-primary-ink text-xs font-medium">● editing</span>}
-              </div>
-              <div className="flex gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
-                <Button
-                  size="sm"
-                  variant={img.enabled ? 'outline' : 'secondary'}
-                  className="text-xs h-8 px-2"
-                  onClick={() => toggleEnabled(idx)}
-                >
-                  {img.enabled ? 'Hide' : 'Show'}
-                </Button>
-                <Button size="icon" variant="ghost" onClick={() => moveUp(idx)} disabled={idx === 0}>↑</Button>
-                <Button size="icon" variant="ghost" onClick={() => moveDown(idx)} disabled={idx === data.heroImages.length - 1}>↓</Button>
-                <Button size="icon" variant="ghost" className="text-destructive" onClick={() => remove(idx)}><Trash2 className="h-4 w-4" /></Button>
-              </div>
-            </CardContent>
-          </Card>
+            <button
+              type="button"
+              onClick={() => setPreviewIdx(previewIdx === idx ? null : idx)}
+              aria-pressed={previewIdx === idx}
+              aria-label={`Adjust image ${idx + 1}`}
+              className="relative block aspect-video w-full bg-muted"
+            >
+              <img src={img.src} alt="" loading="lazy" className={cn('absolute inset-0 h-full w-full object-cover transition-[opacity,filter]', !img.enabled && 'opacity-40 grayscale')} style={{ objectPosition: `50% ${img.posY}%` }} />
+              <span className="absolute left-2.5 top-2.5 flex h-7 min-w-7 items-center justify-center rounded-full bg-black/60 px-2 text-sm font-semibold text-white tabular-nums">{idx + 1}</span>
+              {!img.enabled && <span className="absolute right-2.5 top-2.5 rounded-full bg-black/60 px-3 py-1 text-xs font-semibold text-white">Hidden</span>}
+            </button>
+            <div className="flex items-center gap-1 p-2.5">
+              <Button size="sm" variant={img.enabled ? 'outline' : 'default'} onClick={() => toggleEnabled(idx)}>
+                {img.enabled ? 'Hide' : 'Show'}
+              </Button>
+              <span className="flex-1" />
+              <Button size="icon" variant="ghost" aria-label="Move earlier" onClick={() => moveUp(idx)} disabled={idx === 0}><ChevronLeft className="h-4 w-4" /></Button>
+              <Button size="icon" variant="ghost" aria-label="Move later" onClick={() => moveDown(idx)} disabled={idx === data.heroImages.length - 1}><ChevronRight className="h-4 w-4" /></Button>
+              <Button size="icon" variant="ghost" aria-label="Delete image" className="text-destructive hover:text-destructive" onClick={() => remove(idx)}><Trash2 className="h-4 w-4" /></Button>
+            </div>
+          </article>
         ))}
       </div>
     </>
@@ -1038,14 +1060,16 @@ function SongsAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Res
         </div>
       )}
 
-      <div className="space-y-3">
+      {/* One list of rows, like the song list on the Lyrics page */}
+      <ul className={cn('divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card', songs.length === 0 && 'hidden')}>
         {songs.map((s) => (
-          <Card key={s.id}>
-            <CardContent className="p-4 flex items-center gap-3">
-              <Music className="h-5 w-5 text-primary-ink shrink-0" />
+          <li key={s.id}>
+            <div className="flex items-center gap-4 px-4 py-3.5 sm:px-5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-primary-ink"><Music className="h-4 w-4" aria-hidden="true" /></span>
               <div className="flex-1 min-w-0">
-                <p className="font-medium truncate">{s.title}</p>
-                <div className="flex gap-2 mt-1">
+                <p className="font-semibold truncate">{s.title}</p>
+                {s.titleEn && <p className="text-sm text-muted-foreground truncate">{s.titleEn}</p>}
+                <div className="flex gap-2 mt-1.5">
                   <span className={`text-xs px-2 py-0.5 rounded-full border ${s.lyricsPdfKey ? 'border-primary text-primary-ink' : 'border-muted-foreground/30 text-muted-foreground'}`}>
                     Lyrics {s.lyricsPdfKey ? '✓' : '—'}
                   </span>
@@ -1055,13 +1079,13 @@ function SongsAdmin({ data, onChange }: { data: ResourcesData; onChange: (d: Res
                 </div>
               </div>
               <div className="flex gap-1 shrink-0">
-                <Button size="icon" variant="ghost" onClick={() => openEdit(s)}><Pencil className="h-4 w-4" /></Button>
-                <Button size="icon" variant="ghost" className="text-destructive" onClick={() => remove(s)}><Trash2 className="h-4 w-4" /></Button>
+                <Button size="icon" variant="ghost" aria-label="Edit song" onClick={() => openEdit(s)}><Pencil className="h-4 w-4" /></Button>
+                <Button size="icon" variant="ghost" aria-label="Delete song" className="text-destructive hover:text-destructive" onClick={() => remove(s)}><Trash2 className="h-4 w-4" /></Button>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </li>
         ))}
-      </div>
+      </ul>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-md">
